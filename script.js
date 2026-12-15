@@ -1,0 +1,315 @@
+/* ==========================================================================
+   Md Kawsar Ahmed Zihad — Portfolio Interactive Behavior & Animations
+   ========================================================================== */
+
+(function () {
+  const htmlEl = document.documentElement;
+  const themeToggle = document.getElementById("themeToggle");
+  const floatingNav = document.getElementById("floatingNav");
+  const mobileNavBtn = document.getElementById("mobileNavBtn");
+  const toastEl = document.getElementById("toast");
+
+  // Dark / Light mode toggle with persistence
+  const savedTheme = localStorage.getItem("zihad-portfolio-theme");
+  if (savedTheme === "dark" || savedTheme === "light") {
+    htmlEl.setAttribute("data-theme", savedTheme);
+  }
+  themeToggle?.addEventListener("click", () => {
+    const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    htmlEl.setAttribute("data-theme", next);
+    localStorage.setItem("zihad-portfolio-theme", next);
+  });
+
+  const yearEl = document.getElementById("year");
+  if (yearEl) {
+    yearEl.textContent = String(new Date().getFullYear());
+  }
+
+  // Mobile floating pill toggle
+  mobileNavBtn?.addEventListener("click", () => {
+    floatingNav?.classList.toggle("open");
+  });
+  floatingNav?.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => floatingNav.classList.remove("open"));
+  });
+
+  // Navbar active section scrollspy
+  const navSectionLinks = Array.from(document.querySelectorAll('.floating-nav a[href^="#"]'))
+    .filter((a) => a.getAttribute("href") !== "#top");
+  const navSections = navSectionLinks
+    .map((a) => document.querySelector(a.getAttribute("href")))
+    .filter(Boolean);
+
+  const updateActiveNav = () => {
+    const scrollPos = window.scrollY + 140;
+    let currentId = "";
+    navSections.forEach((sec) => {
+      if (sec.offsetTop <= scrollPos) {
+        currentId = sec.id;
+      }
+    });
+    navSectionLinks.forEach((link) => {
+      const target = (link.getAttribute("href") || "").slice(1);
+      link.classList.toggle("active", Boolean(currentId) && target === currentId);
+    });
+  };
+  window.addEventListener("scroll", updateActiveNav, { passive: true });
+  updateActiveNav();
+
+  // Back to Top button (appears after scrolling past 1-2 sections)
+  const backToTopBtn = document.getElementById("backToTop");
+  const highlightsEl = document.getElementById("highlights");
+  const toggleBackToTop = () => {
+    if (!backToTopBtn) return;
+    const threshold = highlightsEl ? highlightsEl.offsetTop - 120 : 900;
+    const show = window.scrollY >= Math.max(threshold, 700);
+    backToTopBtn.classList.toggle("visible", show);
+  };
+  window.addEventListener("scroll", toggleBackToTop, { passive: true });
+  toggleBackToTop();
+
+  backToTopBtn?.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // Toast helper
+  let toastTimer = null;
+  const showToast = (msg) => {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+  };
+
+  // Copy buttons
+  document.querySelectorAll(".copy-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const value = btn.getAttribute("data-copy") || "";
+      try {
+        await navigator.clipboard.writeText(value);
+        showToast(`Copied: ${value}`);
+      } catch {
+        showToast(value);
+      }
+    });
+  });
+
+  // Contact form -> opens prefilled email client + shows feedback
+  const contactForm = document.getElementById("contactForm");
+  contactForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("contactName")?.value.trim() || "";
+    const email = document.getElementById("contactEmail")?.value.trim() || "";
+    const message = document.getElementById("contactMsg")?.value.trim() || "";
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
+    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+    showToast("Opening email client...");
+    window.location.href = `mailto:mdzihad2244@gmail.com?subject=${subject}&body=${body}`;
+  });
+
+  // Repository Filtering
+  const filterBtns = document.querySelectorAll(".filter-btn");
+  const repoCards = document.querySelectorAll("#repoGrid .repo-card");
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      filterBtns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const filter = btn.getAttribute("data-filter") || "all";
+      repoCards.forEach((card) => {
+        const cat = card.getAttribute("data-category");
+        const show = filter === "all" || cat === filter;
+        card.classList.toggle("hidden", !show);
+        if (show) card.classList.add("visible");
+      });
+    });
+  });
+
+  // Project Galleries
+  const galleries = {
+    terraignis: {
+      title: "TerraIgnis — NASA Space Apps Challenge 2026",
+      images: [
+        { src: "./project/terraIgnish/all-screen.jpeg", alt: "TerraIgnis Multi-Screen Dashboard Overview" }
+      ]
+    },
+    proctor: {
+      title: "DIU Smart AI Proctor — UI & Chat Workflows",
+      images: [
+        { src: "./project/Diu Smart Ai Proctor/1751654420968.jpeg", alt: "DIU Smart Proctor Landing Page" },
+        { src: "./project/Diu Smart Ai Proctor/1751654436569.jpeg", alt: "DIU Smart Proctor Screen 2" },
+        { src: "./project/Diu Smart Ai Proctor/1751654444285.jpeg", alt: "DIU Smart Proctor Screen 3" },
+        { src: "./project/Diu Smart Ai Proctor/1751654456265.jpeg", alt: "AI Proctor RAG Chat with Source Citations" },
+        { src: "./project/Diu Smart Ai Proctor/1751654465180.jpeg", alt: "Start a New Chat Modal (English & Bangla / Voice & Text)" },
+        { src: "./project/Diu Smart Ai Proctor/1751654475628.jpeg", alt: "DIU Smart Proctor Screen 6" },
+        { src: "./project/Diu Smart Ai Proctor/1751654484413.jpeg", alt: "DIU Smart Proctor Screen 7" },
+        { src: "./project/Diu Smart Ai Proctor/1751654492494.jpeg", alt: "DIU Smart Proctor Screen 8" }
+      ]
+    },
+    transport: {
+      title: "DIU Transport Management System — Portal & Admin",
+      images: [
+        { src: "./project/Transport Management System/1751652855917.jpeg", alt: "Admin Analytics Dashboard" },
+        { src: "./project/Transport Management System/1751652882805.jpeg", alt: "Transport Portal Screen 2" },
+        { src: "./project/Transport Management System/1751652912389.jpeg", alt: "Transport Portal Screen 3" },
+        { src: "./project/Transport Management System/1751652944143.jpeg", alt: "Student Profile & Transaction History" },
+        { src: "./project/Transport Management System/1751652972197.jpeg", alt: "Transport Portal Screen 5" },
+        { src: "./project/Transport Management System/1751653012464.jpeg", alt: "Subscription Package Creation" },
+        { src: "./project/Transport Management System/1751653032651.jpeg", alt: "Transport Portal Screen 7" },
+        { src: "./project/Transport Management System/1751653058123.jpeg", alt: "Transport Portal Screen 8" },
+        { src: "./project/Transport Management System/1751653076750.jpeg", alt: "Transport Portal Screen 9" },
+        { src: "./project/Transport Management System/1751653093125.jpeg", alt: "Transport Portal Screen 10" },
+        { src: "./project/Transport Management System/1751653108019.jpeg", alt: "Transport Portal Screen 11" }
+      ]
+    },
+    aquarium: {
+      title: "Smart Aquarium & Fish Farm Monitoring System — Hardware Prototype",
+      images: [
+        { src: "./project/Smart Aquarium Management System/1777209443857.jpeg", alt: "Water Level LCD Module & Controls" },
+        { src: "./project/Smart Aquarium Management System/1777209444011.jpeg", alt: "Aquarium Prototype Hardware View 2" },
+        { src: "./project/Smart Aquarium Management System/1777209444026.jpeg", alt: "Aquarium Prototype Hardware View 3" },
+        { src: "./project/Smart Aquarium Management System/1777209444112.jpeg", alt: "Turbidity Sensor & Pump Wiring" },
+        { src: "./project/Smart Aquarium Management System/1777209444285.jpeg", alt: "Live Tank & Sensor Integration Test" }
+      ]
+    }
+  };
+
+  // Modal Lightbox
+  const modal = document.getElementById("galleryModal");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalCounter = document.getElementById("modalCounter");
+  const modalImg = document.getElementById("modalImg");
+  const modalThumbs = document.getElementById("modalThumbs");
+  const modalPrev = document.getElementById("modalPrev");
+  const modalNext = document.getElementById("modalNext");
+  const modalClose = document.getElementById("modalClose");
+
+  let activeImages = [];
+  let activeIndex = 0;
+
+  const renderSlide = () => {
+    if (!activeImages.length || !modalImg) return;
+    const item = activeImages[activeIndex];
+    modalImg.classList.remove("fade-in");
+    void modalImg.offsetWidth;
+    modalImg.src = item.src;
+    modalImg.alt = item.alt;
+    modalImg.classList.add("fade-in");
+
+    if (modalCounter) {
+      modalCounter.textContent = `${activeIndex + 1} / ${activeImages.length}`;
+      modalCounter.style.display = activeImages.length > 1 ? "inline-block" : "none";
+    }
+
+    const multi = activeImages.length > 1;
+    modalPrev?.classList.toggle("hidden", !multi);
+    modalNext?.classList.toggle("hidden", !multi);
+    if (modalThumbs) {
+      modalThumbs.style.display = multi ? "flex" : "none";
+      modalThumbs.querySelectorAll(".modal-thumb-btn").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx === activeIndex);
+      });
+    }
+  };
+
+  const openModal = (title, images) => {
+    activeImages = images;
+    activeIndex = 0;
+    if (modalTitle) modalTitle.textContent = title;
+
+    if (modalThumbs) {
+      modalThumbs.innerHTML = "";
+      images.forEach((img, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "modal-thumb-btn";
+        btn.setAttribute("aria-label", `View image ${idx + 1}`);
+        const el = document.createElement("img");
+        el.src = img.src;
+        el.alt = img.alt;
+        btn.appendChild(el);
+        btn.addEventListener("click", () => {
+          activeIndex = idx;
+          renderSlide();
+        });
+        modalThumbs.appendChild(btn);
+      });
+    }
+
+    renderSlide();
+    modal?.classList.add("open");
+    document.body.style.overflow = "hidden";
+  };
+
+  const closeModal = () => {
+    modal?.classList.remove("open");
+    document.body.style.overflow = "";
+  };
+
+  document.querySelectorAll(".open-gallery-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-project");
+      const g = key ? galleries[key] : null;
+      if (g) openModal(g.title, g.images);
+    });
+  });
+
+  document.querySelectorAll(".open-cert-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const src = btn.getAttribute("data-img");
+      const title = btn.getAttribute("data-title") || "Certificate";
+      if (src) openModal(title, [{ src, alt: title }]);
+    });
+  });
+
+  modalPrev?.addEventListener("click", () => {
+    activeIndex = (activeIndex - 1 + activeImages.length) % activeImages.length;
+    renderSlide();
+  });
+
+  modalNext?.addEventListener("click", () => {
+    activeIndex = (activeIndex + 1) % activeImages.length;
+    renderSlide();
+  });
+
+  modalClose?.addEventListener("click", closeModal);
+  modal?.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!modal?.classList.contains("open")) return;
+    if (e.key === "Escape") closeModal();
+    if (e.key === "ArrowLeft" && activeImages.length > 1) {
+      activeIndex = (activeIndex - 1 + activeImages.length) % activeImages.length;
+      renderSlide();
+    }
+    if (e.key === "ArrowRight" && activeImages.length > 1) {
+      activeIndex = (activeIndex + 1) % activeImages.length;
+      renderSlide();
+    }
+  });
+
+  // Staggered Scroll-Reveal Observer
+  const reveals = Array.from(document.querySelectorAll(".reveal"));
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        let batchIdx = 0;
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const delay = Math.min(batchIdx * 55, 240);
+            entry.target.style.transitionDelay = `${delay}ms`;
+            entry.target.classList.add("visible");
+            io.unobserve(entry.target);
+            batchIdx += 1;
+          }
+        });
+      },
+      { threshold: 0.02, rootMargin: "0px 0px 100px 0px" }
+    );
+    reveals.forEach((el) => io.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add("visible"));
+  }
+})();
