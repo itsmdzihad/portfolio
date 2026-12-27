@@ -6,3 +6,5 @@ node_modules/
 client_secret*.json
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel/
