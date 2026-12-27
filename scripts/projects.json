@@ -1,0 +1,164 @@
+[
+  {
+    "_id": "3ee1fadc-e361-4828-8e7e-31f4874e3fd1",
+    "title": "docker-voting-app",
+    "category": "devops",
+    "description": "Automated CI/CD pipeline using GitHub Actions, self-hosted EC2 runner, Docker Compose, Docker Hub, and MongoDB seeding.",
+    "stack": "Docker · CI/CD",
+    "published": true,
+    "links": [
+      {
+        "url": "https://github.com/itsmdzihad/docker-voting-app",
+        "label": "Source Code"
+      }
+    ]
+  },
+  {
+    "_id": "f3cc784f-bfb4-453f-bcba-f8ba45ce1f01",
+    "title": "Dcam & OBS Plugin",
+    "category": "devops",
+    "description": "Wireless/USB ADB Android webcam source for OBS Studio with hardware H.264/H.265 encoding and rule-of-thirds overlay.",
+    "stack": "Kotlin · C++",
+    "published": true,
+    "links": [
+      {
+        "url": "https://github.com/itsmdzihad/Dcam",
+        "label": "Dcam"
+      },
+      {
+        "url": "https://github.com/itsmdzihad/droidcam-obs-plugin",
+        "label": "OBS Plugin"
+      }
+    ]
+  },
+  {
+    "_id": "e592fc6a-2ee2-477f-b959-26d9567a5f4d",
+    "title": "CodePath (ProjectReview)",
+    "category": "fullstack",
+    "description": "Course learning platform pairing a Next.js client with an Express REST API backed by PostgreSQL and Prisma ORM.",
+    "stack": "Next.js · Prisma",
+    "published": true,
+    "links": [
+      {
+        "url": "https://github.com/itsmdzihad/ProjectReview",
+        "label": "Source Code"
+      }
+    ]
+  },
+  {
+    "_id": "f6472a8e-2d02-4446-98f9-4961323ddc43",
+    "title": "E-Nursery",
+    "category": "fullstack",
+    "description": "Full-stack online plant nursery storefront and backend API with responsive React + TypeScript interface.",
+    "stack": "TypeScript · Vite",
+    "published": true,
+    "links": [
+      {
+        "url": "https://e-nursery-client.vercel.app",
+        "label": "Live App"
+      },
+      {
+        "url": "https://github.com/itsmdzihad/e-nursery-client",
+        "label": "Client"
+      },
+      {
+        "url": "https://github.com/itsmdzihad/e-nursery-server",
+        "label": "Server"
+      }
+    ]
+  },
+  {
+    "_id": "dda62414-c785-45a7-83fa-2c813fe1a19f",
+    "title": "AI CV Checker",
+    "category": "ai",
+    "description": "AI-assisted resume evaluation client built with React and Vite to analyze CV quality and surface improvements.",
+    "stack": "React · Vite",
+    "published": true,
+    "links": [
+      {
+        "url": "https://github.com/itsmdzihad/ai-cv-checker-client",
+        "label": "Source Code"
+      }
+    ]
+  },
+  {
+    "_id": "22c06a3e-98b1-47d2-92f4-4385a8d69b3d",
+    "title": "DIU Connect & Recover",
+    "category": "ai",
+    "description": "Campus lost-and-found and community recovery platform designed for Daffodil International University students.",
+    "stack": "TypeScript",
+    "published": true,
+    "links": [
+      {
+        "url": "https://github.com/itsmdzihad/diu-connect-recover",
+        "label": "Source Code"
+      }
+    ]
+  },
+  {
+    "_id": "a81665a3-3f15-4c06-80f0-600ffa09b89e",
+    "title": "WhatsUp Real-Time Chat",
+    "category": "fullstack",
+    "description": "Real-time messaging web application built with React and a dedicated Node/Express + Socket.io server.",
+    "stack": "React · Socket.io",
+    "published": true,
+    "links": [
+      {
+        "url": "https://whats-up-zihad.netlify.app",
+        "label": "Live App"
+      },
+      {
+        "url": "https://github.com/itsmdzihad/whats-up-client",
+        "label": "Client"
+      },
+      {
+        "url": "https://github.com/itsmdzihad/whats-up-server",
+        "label": "Server"
+      }
+    ]
+  },
+  {
+    "_id": "3e7a06b8-a05e-4b11-96b7-e9cb40415bfe",
+    "title": "Total Manufacturer",
+    "category": "fullstack",
+    "description": "Tools e-commerce marketplace featuring Stripe checkout, customer reviews, order tracking, and admin role management.",
+    "stack": "MERN · Stripe",
+    "published": true,
+    "links": [
+      {
+        "url": "https://total-manufacturer.web.app/",
+        "label": "Live App"
+      },
+      {
+        "url": "https://github.com/itsmdzihad/total-manufacturer-client",
+        "label": "Client"
+      },
+      {
+        "url": "https://github.com/itsmdzihad/total-manufacturer-server",
+        "label": "Server"
+      }
+    ]
+  },
+  {
+    "_id": "ff2afce5-f72c-484d-8399-3c9cff28a516",
+    "title": "Big Store & Foodify",
+    "category": "fullstack",
+    "description": "Grocery inventory & delivery management system (Big Store) alongside Java-based ordering system (Foodify).",
+    "stack": "MERN · Java",
+    "published": true,
+    "links": [
+      {
+        "url": "https://big-store-6aa59.web.app/",
+        "label": "Big Store Live"
+      },
+      {
+        "url": "https://github.com/itsmdzihad/big-store-client",
+        "label": "Big Store"
+      },
+      {
+        "url": "https://github.com/itsmdzihad/foodify",
+        "label": "Foodify"
+      }
+    ]
+  }
+]

@@ -1,0 +1,1 @@
+import {allowed} from './policy.mjs';import assert from 'node:assert/strict';for(const [email,email_verified,result] of [['mdzihad2244@gmail.com',true,true],['mdzihad2244@gmail.com',false,false],['other@gmail.com',true,false]])assert.equal(allowed({email,email_verified}),result)

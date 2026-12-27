@@ -1,6 +1,6 @@
 /* ==========================================================================
    Md Kawsar Ahmed Zihad — Portfolio Stylesheet
-   Editorial Light-First + Color-Blocked Bento + Rich Motion
+   Editorial Dark-First + Color-Blocked Bento + Rich Motion
    ========================================================================== */
 
 :root {
@@ -281,6 +281,9 @@ button {
   font-size: 1rem;
 }
 
+#pageThemeToggle { display: none; }
+html[data-theme="dark"] { color-scheme: dark; }
+.theme-toggle:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 .theme-toggle {
   width: 34px;
   height: 34px;
@@ -436,6 +439,21 @@ button {
 [data-theme="dark"] .modal-close {
   background: #23293a;
   color: #f4f5f8;
+}
+
+[data-theme="dark"] .modal-close:hover {
+  background: #30384b;
+}
+
+[data-theme="dark"] .modal-nav {
+  background: #23293a;
+  color: #f4f5f8;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] .modal-nav:hover {
+  background: #30384b;
 }
 
 [data-theme="dark"] .modal-thumbs {
@@ -1868,3 +1886,4 @@ button {
     transform: none;
   }
 }
+.hero-portrait{transition:transform .25s ease-out}.floating-nav{max-width:96vw;overflow-x:auto}.journal{max-width:790px;margin:auto;padding:24px 16px 100px;overflow-wrap:anywhere;line-height:1.75}.journal nav,.journal header{display:flex;align-items:center;gap:16px}.journal nav{justify-content:space-between;font-size:14px}.journal h1{font-size:clamp(38px,7vw,72px);letter-spacing:-.06em;margin:40px 0 24px;line-height:1.1}.journal article{background:var(--surface-white);padding:clamp(18px,4vw,40px);border-radius:var(--radius-card);border:1px solid var(--border-input);margin:20px 0;animation:enter .45s ease-out both}.journal header img{border-radius:50%;background:var(--surface-cream);object-fit:cover}.journal small{color:var(--ink-muted)}.journal :is(p,h2,ul,ol,blockquote,footer){margin:1em 0}.journal :is(ol,ul){padding-left:24px;list-style:revert}.journal blockquote{padding-left:16px;border-left:4px solid var(--block-blue)}.journal img{max-width:100%;border-radius:18px}.journal pre{overflow:auto;background:var(--surface-pill);padding:16px}.journal a{color:var(--block-blue);font-weight:700}.journal a:hover{text-decoration:underline}.journal fieldset{border:none;min-width:0}.journal input,.journal textarea{display:block;width:100%;margin:12px 0;padding:14px;font:inherit;border:1px solid var(--border-input);border-radius:14px}.journal button{background:var(--block-blue);color:white;padding:12px 20px;margin:5px;border:0;border-radius:999px;font-weight:700;cursor:pointer;transition:transform .2s}.journal button:hover{transform:translateY(-2px)}@keyframes enter{from{opacity:0;transform:translateY(10px)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1!important;transform:none!important}}

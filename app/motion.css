@@ -1,0 +1,14 @@
+body{font-family:'Plus Jakarta Sans Variable',sans-serif}
+.floating-nav{max-width:calc(100vw - 1.5rem)}
+@media (min-width:721px) and (max-width:1130px){.floating-nav a{padding-inline:.55rem}.floating-nav .nav-ext--linkedin,.floating-nav .nav-ext--github{display:none}}
+@media (max-width:720px){.floating-nav a.nav-blog:not(.nav-brand):not(.nav-cta){display:inline-block}.floating-nav a{padding:.45rem .55rem}.floating-nav{gap:2px}.floating-nav button{min-height:38px}}
+@media (max-width:375px){.floating-nav a.nav-cta{display:none}.floating-nav.open a.nav-cta{display:inline-block}}
+.portrait-plane{position:relative;width:100%;transform-style:preserve-3d;transition:transform .32s cubic-bezier(.2,.8,.28,1)}
+.portrait-plane img{position:relative;z-index:1}
+.orbit{position:absolute;inset:12% 3% 0;border:1px solid #2922d435;border-radius:50%;background:radial-gradient(ellipse at center,#2922d411,transparent 65%);transform:translateZ(-32px);pointer-events:none}
+.orbit:after{content:'';background:#2922d4;position:absolute;top:50%;left:-4px;width:8px;height:8px;border-radius:50%}
+@media (prefers-reduced-motion:no-preference){.orbit{animation:round-trip 26s linear infinite}.device-screen img{transition:transform .45s var(--ease-out)}.device-screen:hover img{transform:scale(1.025)}}
+@keyframes round-trip{to{transform:translateZ(-32px) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.hero-line,.hero-bio,.hero-portrait,.reveal,.floating-nav-wrap{opacity:1!important;transform:none!important}.hero-portrait:hover img{transform:none}}
+.repo-head{flex-wrap:wrap}.repo-card{overflow-wrap:anywhere}.repo-lang{white-space:normal}.project-cover{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:1rem;border-radius:12px}.repo-card:target{outline:2px solid var(--block-blue);outline-offset:4px}
+.latest-row{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto;align-items:center;padding:1.5rem .25rem;gap:1rem;border-top:1px solid var(--border-input)}.latest-row span{font-size:.87rem;color:var(--ink-muted)}.latest-row strong{font-size:clamp(1.12rem,2vw,1.6rem);letter-spacing:-.04em;overflow-wrap:anywhere}.latest-row:hover strong{text-decoration:underline;text-underline-offset:4px}

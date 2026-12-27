@@ -1,0 +1,470 @@
+[
+  {
+    "urn": "urn:li:activity:7538143360004497409",
+    "publishedAt": "2026-12-14T07:30:28.956000Z",
+    "publishedLabel": "Dec 14, 2026 · 1:30 PM",
+    "repostFrom": null,
+    "text": "Our team designed a network for Padma Bank, connecting the Head Office, Dhaka, Chattogram and Sylhet.\n\nWhat we built\n🔹 Split 10. 80. 20. 0/22 into 10 subnets with VLSM\n🔹 Connected 4 routers using static routing only (next-hop, directly attached and floating routes)\n🔹 Deployed DNS, web and mail servers, plus a printer\n\nThe failover test\nI shut down the main HO-Dhaka link. Tracert showed traffic switching to the backup floating route (distance 200), and ping kept working. When the main link came back, traffic returned to it.\n\nKey takeaways\n1️⃣ VLSM gives each subnet only what it needs\n2️⃣ A floating route stays hidden until the main path fails\n3️⃣ A ping needs a route in both directions\n\n#CiscoPacketTracer #Networking #CCNA #VLSM #StaticRouting #Bangladesh",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7538143360004497409/",
+    "media": [
+      {
+        "src": "/padma-bank-network-1.jpg",
+        "alt": "Padma Bank network topology covering Head Office, Dhaka, Chattogram and Sylhet",
+        "kind": "image"
+      },
+      {
+        "src": "/padma-bank-network-2.jpg",
+        "alt": "VLSM subnetting plan for the Padma Bank network",
+        "kind": "image"
+      },
+      {
+        "src": "/padma-bank-network-3.jpg",
+        "alt": "Static routing configuration between four Padma Bank routers",
+        "kind": "image"
+      },
+      {
+        "src": "/padma-bank-network-4.jpg",
+        "alt": "DNS, web, mail and printer services deployed for Padma Bank",
+        "kind": "image"
+      }
+    ],
+    "video": false,
+    "externalLinks": [],
+    "title": "Padma Bank network design with VLSM and static routing"
+  },
+  {
+    "urn": "urn:li:activity:7532755492272607232",
+    "publishedAt": "2026-11-29T10:41:01.187000Z",
+    "publishedLabel": "Nov 29, 2026 · 4:41 PM",
+    "repostFrom": null,
+    "text": "Why I Built Dcam: A Better Way to Share Your Phone Camera with OBS | Open Source\n🔗 GitHub: https://lnkd.in/gpyWvzRJ",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7532755492272607232/",
+    "media": [
+      {
+        "src": "/dcam-obs-camera.jpg",
+        "alt": "Dcam — share your phone camera with OBS",
+        "kind": "video"
+      }
+    ],
+    "video": true,
+    "externalLinks": [
+      "https://lnkd.in/gpyWvzRJ"
+    ],
+    "title": "Why I Built Dcam: A Better Way to Share Your Phone Camera with OBS"
+  },
+  {
+    "urn": "urn:li:activity:7527984142857379841",
+    "publishedAt": "2026-11-16T06:41:22.839000Z",
+    "publishedLabel": "Nov 16, 2026 · 12:41 PM",
+    "repostFrom": null,
+    "text": "It was an honor to participate in the NASA Space Apps Challenge 2026!\nWe are Team AstroFilos, and together we worked on TerraIgnis — a satellite-powered wildfire monitoring and fire-activity analysis platform.\n\nOur Solution: TerraIgnis\nWildfire monitoring is challenging because different satellite sensors provide observations with different characteristics. Combining their raw data directly can lead to misleading insights.\nTerraIgnis aims to address this challenge by harmonizing NASA FIRMS MODIS and VIIRS satellite observations into a common analytical framework.\n\nWhat we built:\n• MODIS and VIIRS satellite data harmonization\n• H3-based spatial aggregation\n• Relative Burn Index (0–100)\n• Statistical fire-activity anomaly detection\n• Interactive wildfire monitoring dashboard\n• Ignish — an AI-powered fire data assistant\n\nMeet Team AstroFilos:\n\nMd Zihad — Team Lead\nMahfuz Zahir — Designer\nShahriar Tahmid — Developer\nSabiha Imroj Mim — Presenter / Storyteller\nMusfiqur Rahman — Researcher\nTuffajjol Islam Tuhin — Video Editor\n\nEveryone brought something valuable to this journey. From research and development to design, storytelling, and video production, this was truly a collaborative effort.\nWe are also honored to receive the Galactic Problem Solver recognition for our outstanding participation and efforts.\nThis journey was more than just building a project. It was about learning, exploring new ideas, solving problems, working together, and turning an idea into something real.\nA big thank you to all our team members and NASA Space Apps Challenge for this incredible experience! ❤️\n\nOne team. One mission. Making fire patterns visible.\n\n#NasaSpaceAppsChallenge NASA Space Apps Challenge for Locations in Bangladeshs #NASASpaceApps2026 #TerraIgnis #teamastrofilos #wildfiremonitoring #SatelliteData #Innovation #teamwork",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7527984142857379841/",
+    "media": [
+      {
+        "src": "/terraignis-nasa-space-apps.jpg",
+        "alt": "TerraIgnis — NASA Space Apps Challenge 2026 wildfire intelligence demo",
+        "kind": "video"
+      }
+    ],
+    "video": true,
+    "externalLinks": [],
+    "title": "TerraIgnis at NASA Space Apps Challenge 2026: wildfire monitoring"
+  },
+  {
+    "urn": "urn:li:activity:7527968514008297472",
+    "publishedAt": "2026-11-16T05:39:16.631000Z",
+    "publishedLabel": "Nov 16, 2026 · 11:39 AM",
+    "repostFrom": null,
+    "text": "It was an honor to participate in the NASA Space Apps Challenge 2026!\n\nWe are Team AstroFilos, and we are proud to have worked together on TerraIgnis — a satellite-powered wildfire monitoring and fire-activity analysis platform.\n\n🔥 Our Solution: TerraIgnis\n\nWildfire monitoring involves analyzing satellite observations from different sensors, each with its own characteristics. Combining these observations directly can lead to misleading insights.\n\nTerraIgnis addresses this challenge by harmonizing NASA FIRMS MODIS and VIIRS satellite observations into a common analytical framework.\n\nOur platform features:\n\nMODIS and VIIRS satellite data harmonization\n* H3-based spatial aggregation\n* A relative Burn Index (0–100)\n* Statistical fire-activity anomaly detection\n* Interactive wildfire monitoring dashboard\n* Ignish, an AI-powered fire data assistant\n\nBehind this project was an amazing team, with everyone contributing their skills and creativity:\n\nMd Kawsar Ahmed Zihad — Team Lead\nSheikh Mhafuz — Designer\nShahriar Tahmid — Developer\nSabiha Imroj Mim — Presenter / Storyteller\nMusfiqur Rahman Hridoy — Researcher\ntuffajjol Islam tuhin — Video Editor\n\nA special appreciation to every team member for their dedication, collaboration, and hard work throughout this journey.\n\nWe are also honored to receive the Galactic Problem Solver recognition for our participation and efforts.\nThis journey has been an incredible opportunity to learn, collaborate, experiment, and turn an idea into a working solution.\nThank you, NASA Space Apps Challenge, for this amazing experience!\n\n#NASASpaceApps #NASASpaceApps2026 #TerraIgnis #TeamAstroFilos #WildfireMonitoring #SatelliteData #Innovation #Teamwork",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7527968514008297472/",
+    "media": [
+      {
+        "src": "/terraignis-nasa-space-apps-alt.jpg",
+        "alt": "Team AstroFilos presenting TerraIgnis at NASA Space Apps Challenge 2026",
+        "kind": "video"
+      }
+    ],
+    "video": true,
+    "externalLinks": [],
+    "title": "Team AstroFilos presents TerraIgnis at NASA Space Apps Challenge 2026"
+  },
+  {
+    "urn": "urn:li:activity:7497681185003827200",
+    "publishedAt": "2026-08-24T15:48:14.685000Z",
+    "publishedLabel": "Aug 24, 2026 · 9:48 PM",
+    "repostFrom": null,
+    "text": "I’m happy to share that I’m starting a new position as Volunteer Web Instructor Next Level Foundation Program at Programming Hero!",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7497681185003827200/",
+    "media": [
+      {
+        "src": "/programming-hero-instructor.gif",
+        "alt": "Celebration graphic for starting as Volunteer Web Instructor at Programming Hero",
+        "kind": "image"
+      }
+    ],
+    "video": false,
+    "externalLinks": [],
+    "title": "Starting as Volunteer Web Instructor at Programming Hero"
+  },
+  {
+    "urn": "urn:li:activity:7487562936396304384",
+    "publishedAt": "2026-07-27T17:41:56.229000Z",
+    "publishedLabel": "Jul 27, 2026 · 11:41 PM",
+    "repostFrom": null,
+    "text": "Everyone keeps saying AI is coming for Software Engineers.\n\nBut what if the next industry in line is Electrical Engineering? 👀\n\nImagine describing a circuit in plain English...\nAI generates the schematic.\nThen automatically converts it into a 2D PCB layout.\nAnd finally transforms it into a fully interactive 3D PCB.\n\nNo manual drawing.\nNo repetitive routing.\nJust an idea → a complete PCB design workflow powered by AI.\n\nScary for Electrical Engineers?\n...Just kidding. 😄\n\nThis is a project my team and I have been building to explore how AI can assist engineers instead of replacing them. The goal isn't to eliminate engineering—it's to remove repetitive work so engineers can focus on solving real problems and building better products.\n\nWe're still improving it, but seeing the entire pipeline work—from prompt ➜ schematic ➜ 2D PCB ➜ 3D PCB—has been incredibly exciting.\n\nI'd love to hear your thoughts:\nWould you use an AI-powered PCB design assistant?\n\n#ArtificialIntelligence #PCB #Electronics #ElectricalEngineering #Automation #GenerativeAI #Engineering #Innovation #Hardware #SoftwareEngineering",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7487562936396304384/",
+    "media": [
+      {
+        "src": "/copcb-ai-pcb-design.jpg",
+        "alt": "AI-powered PCB design workflow from prompt to schematic, 2D layout and 3D board",
+        "kind": "video"
+      }
+    ],
+    "video": true,
+    "externalLinks": [],
+    "title": "Can AI design a complete PCB from a prompt?"
+  },
+  {
+    "urn": "urn:li:activity:7481674288303984641",
+    "publishedAt": "2026-07-11T11:42:33.118000Z",
+    "publishedLabel": "Jul 11, 2026 · 5:42 PM",
+    "repostFrom": null,
+    "text": "Proud to Represent Team ZeroDay at the DIU AI Project Competition 2026!\n\nToday, our team had the opportunity to participate in the DIU AI Project Competition 2026 at Daffodil International University.\n\nWe showcased our project, CoPCB—an AI-powered platform designed to simplify PCB (Printed Circuit Board) design by integrating AI-assisted circuit generation, schematic analysis, automated PCB layout generation, ERC/DRC validation, and interactive 2D/3D visualization into a single workspace.\n\n🎥 Watch our project demo:\nhttps://lnkd.in/ggBgdx8U\n\nThis competition was more than just presenting our project—it was a great learning experience. We had the chance to:\n\nPresent our ideas to judges and industry professionals.Receive valuable feedback to improve our platform.Connect with talented students and innovative teams.Gain insights into the future of AI-driven engineering solutions.\n\nA huge thank you to Daffodil International University and the organizers for arranging such an inspiring event.\n\n👥 Team ZeroDays\n\nMd Kawsar Ahmed Zihad – Full Stack Developer\nMd Ashraf Ullah – Junior Developer\nMD IMTIAZ HOSSEN – Full Stack Developer\nNaymul Hossain – Web Platform & User\nRifat Hasan – Game Developer\n\nI'm incredibly grateful to my teammates for their dedication, collaboration, and hard work throughout this journey. This is just the beginning, and we're excited to continue improving CoPCB and turning it into a tool that can help engineers design PCBs more efficiently.\n\nLooking forward to the next challenge!\n\n#AI #ArtificialIntelligence #PCB #Electronics #Engineering #Innovation #NextJS #NodeJS #MongoDB #OpenAI #DaffodilInternationalUniversity #DIU #AICompetition #TeamZeroDays #CoPCB #SoftwareDevelopment #StudentInnovation",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7481674288303984641/",
+    "media": [
+      {
+        "src": "/copcb-diu-ai-competition-1.jpg",
+        "alt": "Team ZeroDay at the DIU AI Project Competition 2026",
+        "kind": "image"
+      },
+      {
+        "src": "/copcb-diu-ai-competition-2.jpg",
+        "alt": "CoPCB project showcase at the DIU AI Project Competition",
+        "kind": "image"
+      },
+      {
+        "src": "/copcb-diu-ai-competition-3.jpg",
+        "alt": "Team ZeroDay presenting CoPCB to judges",
+        "kind": "image"
+      },
+      {
+        "src": "/copcb-diu-ai-competition-4.jpg",
+        "alt": "CoPCB team members at Daffodil International University",
+        "kind": "image"
+      }
+    ],
+    "video": false,
+    "externalLinks": [
+      "https://lnkd.in/ggBgdx8U"
+    ],
+    "title": "Team ZeroDay at the DIU AI Project Competition 2026"
+  },
+  {
+    "urn": "urn:li:activity:7456743134245310464",
+    "publishedAt": "2026-05-03T16:35:02.792000Z",
+    "publishedLabel": "May 3, 2026 · 10:35 PM",
+    "repostFrom": null,
+    "text": "Object-Oriented Programming (OOP)\n\nProgramming এ অনেকগুলো paradigm আছে, এবং Object-Oriented Programming (OOP) তার মধ্যে একটি গুরুত্বপূর্ণ paradigm। আমার কাছে এটি সবচেয়ে interesting মনে হয়েছে, কারণ আমি দীর্ঘ সময় JavaScript এ functional programming নিয়ে কাজ করেছি, আর গত ৩–৪ মাস ধরে Java তে OOP নিয়ে কাজ করছি।\n\nJavaScript এ যখন object নিয়ে কাজ করতাম, তখন একটা বিষয় খেয়াল করতাম—একটি empty object console এ print এ print করলেও [[Prototype]] দেখা যায়। তখন বিষয়টি নিয়ে খুব বেশি ভাবিনি। শুধু জানতাম এটি একটি inherited mechanism, যা JavaScript নিজে provide করে।\n\nconst obj = {}\nconsole.log(obj)\n// Output: {} [[Prototype]]: Object\n\nProgramming শেখার সময় একটি বিষয় আমি বুঝেছি—সব কিছু শুরুতেই পুরোপুরি বুঝতে হবে এমন না। অনেক concept আছে যেগুলো বুঝতে হলে তার আগে কিছু foundational knowledge দরকার। সেই foundation না থাকলে, যত চেষ্টা করা হোক না কেন, বিষয়টি clear হয় না। তাই কখনও কখনও একটি topic temporarily skip করে পরে আবার revisit করা ভালো approach।\n\nOOP নিয়ে কাজ করার সময় আমি লক্ষ্য করেছি যে code-এর structure, ownership, এবং reusability আরও পরিষ্কারভাবে বোঝা যায়। অবশ্যই এই বিষয়গুলো functional programming দিয়েও অর্জন করা সম্ভব, তবে OOP-এ এগুলো আরও structured এবং organized way-এ implement করা যায়।\n\nLearning never stops. প্রতিদিন নতুন কিছু শেখা, আর পুরোনো concept নতুনভাবে বুঝা—এই process টাই programming কে আরও interesting করে তোলে।",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7456743134245310464/",
+    "media": [],
+    "video": false,
+    "externalLinks": [],
+    "title": "Object-Oriented Programming (OOP)"
+  },
+  {
+    "urn": "urn:li:activity:7454172425925054464",
+    "publishedAt": "2026-04-26T14:19:58.167000Z",
+    "publishedLabel": "Apr 26, 2026 · 8:19 PM",
+    "repostFrom": null,
+    "text": "💡 Turning ideas into real, scalable products\n\nI build full-stack applications, design scalable backends & APIs, and turn MVPs into production-ready systems.\nIf you’re building something — let’s connect.\n\n#FullStack #Backend #AWS #DevOps #AI #IoT #OpenForBusiness",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7454172425925054464/",
+    "media": [],
+    "video": false,
+    "externalLinks": [],
+    "title": "Turning ideas into real, scalable products"
+  },
+  {
+    "urn": "urn:li:activity:7452737725201403904",
+    "publishedAt": "2026-04-22T15:18:58.859000Z",
+    "publishedLabel": "Apr 22, 2026 · 9:18 PM",
+    "repostFrom": null,
+    "text": "অনেকদিন পর এমন একটি প্রজেক্টে কাজ করার সুযোগ পেলাম যেটা শুধু “প্রজেক্ট” না — আমরা এটাকে একটি প্রোডাক্ট হিসেবে ভাবছি 💡\n🚀 Project: Smart Aquarium Management System\nএই প্রজেক্টটি হার্ডওয়্যার এবং সফটওয়্যারের সমন্বয়ে তৈরি একটি intelligent system, যা বিশেষভাবে ডিজাইন করা হয়েছে তাদের জন্য —\nযারা একুরিয়ামে মাছ রাখেন বা মাছ চাষ করেন, কিন্তু ব্যস্ততার কারণে নিয়মিত যত্ন নিতে পারেন না।\n🔧 What makes it different?\nসাধারণ প্রজেক্টের মতো শুধু demo না করে আমরা real-life problem solve করার দিকে ফোকাস করেছি।\n✨ Key Features:\n🔹 Auto Water Level Control\nযদি পানির লেভেল কমে যায়, সিস্টেম নিজে থেকেই সেটি ঠিক করে দেয়।\n🔹 Smart Oxygen Management (Air Pump Control)\nবর্তমান অনেক সিস্টেমে ২৪ ঘন্টা এয়ার পাম্প চলে, যা unnecessary power consumption বাড়ায়।\nআমাদের সিস্টেম মাছের সংখ্যা এবং একুরিয়ামের সাইজ অনুযায়ী smartভাবে নির্দিষ্ট সময়ে air pump on/off করে — efficient & cost-saving ⚡\n🔹 Turbidity Sensor (Water Quality Monitoring)\nপানি ঘোলা হয়ে গেলে sensor সেটি detect করে automatically water pump চালু করে পানি পরিষ্কার রাখে 💧\n🔹 Temperature-Based Automation\nTemperature sensor ব্যবহার করে পরিবেশ অনুযায়ী system বিভিন্ন action নিতে পারে 🌡️\n📊 এই পুরো সিস্টেমটি environment-based intelligent decision নিয়ে কাজ করে — making aquarium care smarter & easier.\n🛠️ আমরা ইতোমধ্যে একটি working prototype তৈরি করেছি, তবে এখনো development চলমান।\nআগামীতে আমরা এটিকে large-scale fish farming এর জন্য optimize করার পরিকল্পনা করছি, InshaAllah.\n💬 Vision:\nMake aquarium & fish farming automated, efficient, and hassle-free.\n🙏 Acknowledgement:\nএই প্রজেক্টটি সম্পন্ন করতে পাশে থাকার জন্য আমি আন্তরিক ধন্যবাদ জানাতে চাই আমার বন্ধুদের —\nMd Ashraf Ullah, MD IMTIAZ HOSSEN ,Esha Salmith, Ea S In\nএবং বিশেষভাবে ধন্যবাদ জানাই আমার প্রিয় শিক্ষক\nJUL JALAL AL-MAMUR SAYOR Sir\nযার গাইডলাইন ও সাপোর্ট আমাদের জন্য অনেক গুরুত্বপূর্ণ ছিল।\nআপনাদের feedback বা suggestions থাকলে জানাতে পারেন — it will help us improve further 🙌\n#SmartAquarium #IoT #Automation #HardwareProject #Innovation #BangladeshTech",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7452737725201403904/",
+    "media": [
+      {
+        "src": "/smart-aquarium-1.jpg",
+        "alt": "Smart Aquarium Management System hardware prototype",
+        "kind": "image"
+      },
+      {
+        "src": "/smart-aquarium-2.jpg",
+        "alt": "Smart aquarium sensor and pump control setup",
+        "kind": "image"
+      },
+      {
+        "src": "/smart-aquarium-3.jpg",
+        "alt": "Smart aquarium monitoring dashboard and wiring",
+        "kind": "image"
+      },
+      {
+        "src": "/smart-aquarium-4.jpg",
+        "alt": "Smart Aquarium working prototype demonstration",
+        "kind": "image"
+      }
+    ],
+    "video": false,
+    "externalLinks": [],
+    "title": "Smart Aquarium Management System"
+  },
+  {
+    "urn": "urn:li:activity:7404914437817655296",
+    "publishedAt": "2025-12-11T16:06:18.633000Z",
+    "publishedLabel": "Dec 11, 2025 · 10:06 PM",
+    "repostFrom": null,
+    "text": "আজ “How AI is Changing the Way We Build Software – What Developers Must Do Next” সেশনটিতে অংশ নেওয়ার সুযোগ হলো।\n\nস্পিকার ছিলেন HM Nayem ভাই, CTO at Stack Learner, Senior Software Engineer & Technical Screener at Toptal।\n\nআমি ২০২০ সালে যখন ডেভেলপমেন্ট জার্নির একদম শুরুতে ছিলাম, তখন থেকেই Nayem ভাইকে ফলো করছি। বলতে গেলে তিনি আমার শেখার পথের প্রথম দিকের idol এবং সবচেয়ে বড় অনুপ্রেরণাদের একজন।\nতার Stack Learner চ্যানেল, কোর্স, আর শেখানোর স্টাইল আমাকে সবসময়ই গাইড করেছে।\n\nশুধু তাই নয়—\nতিনি কিছু বই লিখেছেন, এবং তার মধ্যে আমি যে বইটি পড়েছি,“ফুলস্ট্যাক ডেভেলপমেন্ট: কানেক্টিং দ্য ডটস”, এটি আমার ডেভেলপমেন্ট লাইফে একদম game-changing বই। একটি সফটওয়্যারের আইডিয়ার জন্ম থেকে শুরু করে ডেভেলপমেন্ট, আর্কিটেকচার, ডিপ্লয়মেন্ট, ইঞ্জিনিয়ারিং —এক কথায় পুরো ডেভেলপমেন্ট সাইকেলকে খুব সুন্দরভাবে কানেক্ট করে ব্যাখ্যা করা আছে বইটিতে। এই বইটি আমাকে সফটওয়্যার ইঞ্জিনিয়ারিংয়ের পুরো ছবিটা একসাথে বুঝতে সাহায্য করেছে।\n\nআজ তাঁকে সরাসরি শোনার অভিজ্ঞতা সত্যিই অসাধারণ।\nAI শুধু টুল নয় — বরং ভবিষ্যতের সফটওয়্যার ডেভেলপমেন্ট কালচারকে নতুনভাবে গড়ে দিচ্ছে। এবং একজন ডেভেলপার হিসেবে আমাদেরও এই পরিবর্তনের সাথে নিজেকে প্রস্তুত করতে হবে এবং ভাই কিছু সুন্দর সুন্দর AI project idea share করলো যেগুলো এখন শুধু সময় এর ব্যাপার কিছু কিছু idea তো এখনি exist করে যেমনঃ Agentic Ai। এবং একটা দারুণ concept দেখালাম Small Language Models (SLM) just amazing. InshaAllah এই গুলো নিয়া আরও পড়বো।\n\nএমন একটি সেশন আয়োজন করার জন্য ধন্যবাদ Daffodil International University-DIU, DIU Software Engineering Club, এবং DIU Data Science Club-কে।",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7404914437817655296/",
+    "media": [
+      {
+        "src": "/ai-software-session-1.jpg",
+        "alt": "Session on How AI is Changing the Way We Build Software at DIU",
+        "kind": "image"
+      },
+      {
+        "src": "/ai-software-session-2.jpg",
+        "alt": "Speaker session with HM Nayem at Daffodil International University",
+        "kind": "image"
+      },
+      {
+        "src": "/ai-software-session-3.jpg",
+        "alt": "Audience at the DIU AI and software development session",
+        "kind": "image"
+      }
+    ],
+    "video": false,
+    "externalLinks": [],
+    "title": "How AI is Changing the Way We Build Software — session at DIU"
+  },
+  {
+    "urn": "urn:li:activity:7400383014393794560",
+    "publishedAt": "2025-11-29T04:00:03.099000Z",
+    "publishedLabel": "Nov 29, 2025 · 10:00 AM",
+    "repostFrom": null,
+    "text": "🚀 আমি আমার নতুন DevOps CI/CD প্রজেক্টটি সম্পূর্ণ করেছি!\n\nএই প্রজেক্টে আমি শূন্য থেকে একটি production-grade CI/CD pipeline তৈরি করেছি যেখানে ব্যবহার করেছি:\nGitHub Actions, Docker, Docker Compose, AWS EC2 Self-Hosted Runner, Docker Hub Registry এবং Automated Deployment.\n\nপুরো সিস্টেমে Backend + Frontend containerized, MongoDB database এবং Auto IMAGE_TAG versioning যুক্ত করা হয়েছে।\n\n👉 সোর্স কোড ও রিপোজিটরি:\n🔗 https://lnkd.in/gKfA5-Vz\n\nযারা DevOps/Cloud শিখছেন, তাদের জন্য এটি রিয়েল-ওয়ার্ল্ড workflow বুঝতে সাহায্য করবে।\nআপনারা দেখে ফিডব্যাক জানাতে পারেন! 🚀✨",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7400383014393794560/",
+    "media": [
+      {
+        "src": "/devops-cicd-pipeline.jpg",
+        "alt": "DevOps CI/CD pipeline with GitHub Actions, Docker and AWS EC2",
+        "kind": "video"
+      }
+    ],
+    "video": true,
+    "externalLinks": [
+      "https://lnkd.in/gKfA5-Vz"
+    ],
+    "title": "My DevOps CI/CD project: GitHub Actions, Docker and AWS EC2"
+  },
+  {
+    "urn": "urn:li:activity:7397483935280197632",
+    "publishedAt": "2025-11-21T04:00:08.776000Z",
+    "publishedLabel": "Nov 21, 2025 · 10:00 AM",
+    "repostFrom": null,
+    "text": ".git এর ভিতরের Hooks!\n\nআমরা যারা প্রোগ্রামিং করি তারা সবাই কমবেশি Git & GitHub ব্যবহার করি। আর যারা ব্যবহার করি, সবাই কোনো না কোনো সময়.git নামে একটা hidden folder দেখেছি। আমিও সেইরকম—দেখেছি, কিন্তু কখনো ভেতরে ঢুকে দেখি নাই।\n\nগতকাল GitHub Actions নিয়ে কাজ করার সময় কি মনে করে যেন .git folder এর ভিতরে ঢুকে পড়লাম। যেয়ে দেখি—অনেক গুলো file আর folder যেগুলো Git আসলে ভিতর থেকে ব্যবহার করে পুরো repository টাকে control করার জন্য।\n\nএইগুলোর মধ্যে একটা folder আমার চোখে পড়ে যেটা দেখে সরাসরি React এর hook মনে পড়ে গেল।\n\nহ্যাঁ—সেইটা হলো hooks folder।\n\nপ্রথমে মনে হলো, “React এ যেমন Hook আছে, Git এও কি Hook আছে? এটা আবার কী!” তারপর ভিতরে গিয়ে এবং একটু ঘাটাঘাটি করে বুঝলাম—Git এর hooks আসলে একটা automation সিস্টেম।\n\nGit-এ commit, merge, push, pull—এইরকম নির্দিষ্ট event ঘটলে Git চাইলে তোমার custom script চালাতে পারে। মানে, তুমি Git কে বলে দিতে পারো—\n\n- “কমিট করার আগে একটু কোড format করে নাও।”\n- “পুশ করার আগে test রান করো।”\n- “মার্জ শেষে environment আপডেট করে দাও।”\n\nhooks folder-এর প্রতিটা script template আসলে এই automation event গুলোর জন্যই রাখা।\n\nReact Hook আর Git Hook—দুইটা শব্দ দেখতে একই হলেও কাজ সম্পূর্ণ আলাদা। React Hook থাকে UI-এর lifecycle এ, আর Git Hook থাকে তোমার workflow-এর lifecycle এ।\n\nকিন্তু একটা জিনিস common—\nদুটোই “একটা event ঘটলে custom কোড চালাতে দাও” এই concept-এর উপর কাজ করে।\n\ngit hooks দেখেই বুঝলাম—Git শুধু version control না, চাইলে workflow automation এর জন্যও ব্যবহার করা যেতে পারে।\n\nঅনেকেই GitHub Actions ব্যবহার করে বলে Git Hooks-এ আর নজর দেয় না, কিন্তু আসলে Git Hook দিয়ে local workflow অনেক smooth করা যায়।",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7397483935280197632/",
+    "media": [],
+    "video": false,
+    "externalLinks": [],
+    "title": "Git Hooks: automation inside .git"
+  },
+  {
+    "urn": "urn:li:activity:7392561505801723905",
+    "publishedAt": "2025-11-07T14:00:10.134000Z",
+    "publishedLabel": "Nov 7, 2025 · 8:00 PM",
+    "repostFrom": null,
+    "text": "আমি সম্প্রতি Docker নিয়ে কাজ করতে গিয়ে কিছু interesting বিষয় শিখলাম…\n\nScenario:\nধরুন আমরা দুইজন developer (A ও B) একটি project (ABC) এ কাজ করছি। Developer A তার কাজ শেষ করে Dockerfile তৈরি করল এবং Developer B এর সাথে share করল। Developer B সেই Dockerfile থেকে container বানালো এবং চালালো। সব ঠিকই চললো।\n\nকিন্তু সমস্যা হলো — Developer B যখন তার part এ কাজ করতে চাইল, container এর ভিতরে direct VS Code দিয়ে কোড করা সম্ভব নয়। তখন কি করবে? 🤔\n\nএই problem টা solve করার আগে আমাদের Docker এর concept টা clear থাকতে হবে। Docker মূলত “It works on my machine” problem solve করে containerization এর মাধ্যমে। এর মানে হলো developer A যেই Dockerfile টা বানালো, সেইটা দিয়ে যদি developer B container বানায়, তাহলে developer B এর কাছে ঠিক সেই environment টাই পাবে যেটা developer A এর কাছে ছিলো। এখন developer B তার যেই পার্ট টুকু ছিলো সেটা complete করে container এর ভিতরে project টা কে আবার copy করে container টা run করা।\n\nতো যারা beginner তারা ভাববে যে শুধু একটা প্রোজেক্ট শেয়ার করার এবং রান করার জন্য এতকিছু?\n\nআসলে যারা environment-related problem face করে নাই তারা এটা বুঝবে না। আমি আমার development journey-এর বেশির ভাগ সময় Node.js নিয়ে কাজ করেছি। তো Node.js এ এই রকম environment-related problem তেমন face করই নাই, কিন্তু কয়েকবার Python এর কিছু প্রোজেক্টে কাজ করার সময় এইরকম environment-related problem অনেক বেশি face করেছি। তখন মাথায় ছিল যে হয়তো Docker এর মাধ্যমে এই problem solve করা যাবে, কিন্তু হাতে কলমে এখন দেখলাম।\n\nতখন যেইভাবে problem টা solve করেছিলাম, সেইটার থেকেও ভাল একটা way হচ্ছে volume mounting এর মাধ্যমে local directory টা কে container এর ভিতরের project directory এর সাথে linked করে দেওয়া। তার ফলে developer B যখন তার code এ change করবে, তখন সেটা direct container এর ভিতরে copy হয়ে যাবে এবং তার output ও instantly দেখা যাবে। যার ফলে যদি project টা React.js এর হয়, তাহলে hot reload এর জন্য real-time output এর মজাও পাওয়া যাবে।\n\nDocker শুধু project share বা run করার tool নয় — এটি developer experience সহজ এবং consistent করে।\n\n#Docker #DevOps #ReactJS #NodeJS #Vite #LearningJourney #BanglaTech #DeveloperExperience",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7392561505801723905/",
+    "media": [],
+    "video": false,
+    "externalLinks": [],
+    "title": "What I learned about Docker while working in a team"
+  },
+  {
+    "urn": "urn:li:activity:7361081723129905154",
+    "publishedAt": "2025-08-12T17:10:45.079000Z",
+    "publishedLabel": "Aug 12, 2025 · 11:10 PM",
+    "repostFrom": null,
+    "text": "🚀 Excited to announce that our project has officially been launched by Daffodil International University! 🎉\nI’m grateful for the opportunity to contribute as a Full-Stack Developer 💻 — it’s been an amazing journey from concept to launch. 🌟\n\n———\n\nIntroducing Our AI Proctor Assistant – Beta Version\n\nWe’ve just launched the beta version of our bilingual (Bangla + English) AI Proctor Assistant — a 24/7 smart support system for university students.\nThis solution helps students instantly access code of conduct, disciplinary policies, and campus safety information through chat and voice.\n\nKey Highlights:\n\n1. Bilingual Support – Bangla & English.\n\n2. Multitenant Design – Multiple universities, each with its own AI portal & knowledge base.\n\n3. Meeting Requests – Students can directly book meetings with the Proctor Office for serious matters.\n\n4. Admin Dashboard – Proctor Office can track student interactions, generate reports, and improve campus safety.\n\n5. Always Available – Instant, 24/7 assistance.\n\nOur current beta model is a mix of generative AI and agentic concepts.\nWe are now working to evolve this into a fully agentic system for industrial-level deployment.\n\n🤝 Special Thanks to Our Contributors:\nAli Ahsan Mohammad Mojahid, Ratul Islam, MD ZIHAD, Uthsob Chakraborty and all the amazing minds who made this possible. Your dedication is shaping the future of student support and campus safety.\n\n-- Team Phi Galaxy\n\n📌The beta is just the beginning — we’re here to redefine how universities handle proctorial services.",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7361081723129905154/",
+    "media": [
+      {
+        "src": "/ai-proctor-assistant.jpg",
+        "alt": "AI Proctor Assistant beta launch — bilingual student support demo",
+        "kind": "video"
+      }
+    ],
+    "video": true,
+    "externalLinks": [],
+    "title": "Introducing AI Proctor Assistant — beta launch at DIU"
+  },
+  {
+    "urn": "urn:li:activity:7311386288383766530",
+    "publishedAt": "2025-03-28T13:58:50.139000Z",
+    "publishedLabel": "Mar 28, 2025 · 7:58 PM",
+    "repostFrom": null,
+    "text": "🚀 AI CV Checker – Smarter Hiring, Faster Recruitment!\nI'm excited to share our latest innovation – AI CV Checker, an AI-driven solution designed to streamline the hiring process for job seekers and recruiters!\nWhy is this a game-changer?\n✅ For Job Seekers – Get instant CV feedback, skill gap analysis, and even predicted interview questions tailored to your profile!\n✅ For Recruiters & Companies – Automatically score, rank, and filter applications within minutes, saving countless hours on manual screening!\nWho can benefit from this?\n🔹 Companies looking to enhance their career portals\n🔹 Recruitment agencies wanting to optimize candidate screening\n🔹 HR Tech platforms aiming to integrate AI-powered solutions\n\n#AI #Recruitment #HRTech #JobSearch #Automation\n\n———\n\nI'm thrilled to announce that our team has successfully developed AI CV Checker – an intelligent tool designed to transform both job hunting and recruitment processes!\n\n🌟 Why We Built This ??\nAs tech enthusiasts and problem-solvers, we recognized two major pain points:\n\n1. Job seekers struggle to optimize their resumes for each application\n2. Recruiters waste countless hours manually screening hundreds/thousands of CVs\n\nOur AI-powered solution addresses both challenges effortlessly!\n\nFor Job Applicants:\n✔ Instant CV scoring against any job description\n✔ Identifies missing skills and suggests improvements\n✔ Predicts likely interview questions based on your profile\n\nFor Recruiters and Companies:\n✔ Automatically scores and ranks hundreds of applications\n✔ Filters top candidates in minutes, not hours\n✔ One-click email outreach to selected applicants\n✔ Generates customized interview questions per candidate\n\n💼 Business Opportunity:\nWe're now offering this powerful tool for:\n• Companies wanting to integrate it into their career portals\n• Recruitment agencies looking to enhance their services\n• HR Tech platforms seeking to add AI capabilities\n\n[📌This is just a demo – if you need any customization we also can talk with that]\n\n💬 Interested in acquiring or implementing this technology? Let's talk! Whether you want to:\n\ni. Purchase the complete solution\n\nii. Integrate it with your existing platform\n\niii. Explore customization options\n\n📩 Message/Email (tasrifnurhimel@gmail.com)me directly or comment \"CV AI\" below – I'd love to discuss how this can benefit your organization!\n\nWatch our demo here\n\n#HRtech #Recruitment #ArtificialIntelligence #JobSearch #Innovation #startup #tasrif_nur_himel",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:activity:7311386288383766530/",
+    "media": [
+      {
+        "src": "/ai-cv-checker.jpg",
+        "alt": "AI CV Checker — smarter hiring and recruitment demo",
+        "kind": "video"
+      }
+    ],
+    "video": true,
+    "externalLinks": [],
+    "title": "AI CV Checker — smarter hiring, faster recruitment"
+  },
+  {
+    "urn": "urn:li:ugcPost:7266498110619561984",
+    "publishedAt": "2024-11-24T17:09:14.578000Z",
+    "publishedLabel": "Nov 24, 2024 · 11:09 PM",
+    "repostFrom": null,
+    "text": "Alhamdulillah! 🏆 Thrilled to share that we are the champions of the FSIT (Faculty of Science and Information Technology) Project Showcasing Competition 2024, organized by the Department of Graduation Studies at Daffodil International University-DIU.\n\nA huge shoutout to our team leader, Tasrif Nur Himel, for his exceptional planning and management throughout the project. Thank you, Himel Vai, for your guidance and unwavering support! 🙏\n\nOur project tackles and simplifies the current challenges in the DIU transport system, making it more efficient and student-friendly. 🚍✨\n\nI contributed as a backend developer and worked on the admin panel's front-end development, while my teammate, Ratul Islam, collaborated with me on backend development. A special thanks to Ali Ahsan Mohammad Mojahid, our app developer, for creating a seamless mobile experience for students. 📱\n\nI am grateful for this incredible experience and the opportunity to contribute to something impactful. Here's to more achievements and innovations ahead! 🙌",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7266498110619561984/",
+    "media": [
+      {
+        "src": "/fsit-project-showcase-1.jpg",
+        "alt": "Champions of the FSIT Project Showcasing Competition 2024",
+        "kind": "image"
+      },
+      {
+        "src": "/fsit-project-showcase-2.jpg",
+        "alt": "FSIT Project Showcasing Competition 2024 award ceremony",
+        "kind": "image"
+      },
+      {
+        "src": "/fsit-project-showcase-3.jpg",
+        "alt": "Team with the DIU Transport project at FSIT Project Showcasing 2024",
+        "kind": "image"
+      }
+    ],
+    "video": false,
+    "externalLinks": [],
+    "title": "Champions of the FSIT Project Showcasing Competition 2024"
+  },
+  {
+    "urn": "urn:li:share:7101437339536674816",
+    "publishedAt": "2023-08-27T05:36:40.071000Z",
+    "publishedLabel": "Aug 27, 2023 · 11:36 AM",
+    "repostFrom": "Reposted from HM Nayem",
+    "text": "কলমের আম গাছ চেনেন? আজকাল যত আমের বাগান তৈরি হয় বেশির ভাগই আমের চারা কলম করে করা হয়। এতে খুব অল্প সময়ে গাছে আম ধরে। ছোট ছোট গাছে আম ধরে। এমনকি বাড়ির ছাদে টবের মধ্যে গাছ লাগালে সেটাতেও অনেক আম ধরে। দেখতে খুব সুন্দর লাগে।\n\nকিন্তু এই গাছ খুব বেশি বড় হয় না। আট দশ বছর পরে আর সেই রকম ফলও ধরে না। এক বছর ফল আসলে পরের বছর আসে না। তখন এই গাছ গুলো কেটে নতুন চারা রোপণ করা হয়।\n\nআঁটির আম গাছ দেখেছেন কখনও? এখন অবশ্য খুব বেশি দেখা যায় না। সেই রকম মোটা আর সেই রকম বড় বড় গাছ হয় একেকটা। আমাদের বাড়িতে দুইটা ছিল। তার আনুমানিক বয়স ৫০-৬০ বছর। কিন্তু ফল দেওয়া দেখলে মনে হতো একেবারে নতুন গাছ।\n\nআঁটির আম গাছে ফল ধরতে অনেক সময় নেই। কিন্তু একবার ফল ধরা শুরু হলে বছরের পর বছর সে ফল দিতে পারে। এমনও অসংখ্য রেকর্ড আছে যে শত বছর পুরনো গাছও ফল দিয়ে যাচ্ছে। একটা বড় গাছ যে পরিমাণ ফল দেয়, দশটা কলমের গাছও সেই পরিমাণ ফল দিতে পারে না।\n\nসিদ্ধান্ত আপনাকেই নিতে হবে যে আপনি কলমের গাছ হবেন না আঁটির গাছ। মনে রাখবেন, আঁটির গাছের শিকড় এত গভীরে থাকে যে বিশাল ঝড়ও তার কিচ্ছু করতে পারে না। বরঞ্চ এই গাছ গুলো ঝড় থেকে সবাইকে রক্ষা করে।",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:share:7101437339536674816/",
+    "media": [],
+    "video": false,
+    "externalLinks": [
+      "https://stacklearner.com"
+    ],
+    "title": "কলমের আম গাছ বনাম আঁটির আম গাছ"
+  },
+  {
+    "urn": "urn:li:share:7097831204464316416",
+    "publishedAt": "2023-08-17T06:47:10.471000Z",
+    "publishedLabel": "Aug 17, 2023 · 12:47 PM",
+    "repostFrom": "Reposted from HM Nayem",
+    "text": "আমরা ছয় মাস এক বছরের একটা কোর্স করেই ফুলস্ট্যাক ডেভেলপার হতে চাই। পনের ষোলো বছর পড়াশোনা করার পরে যা আমরা অর্জন করতে পারি না, তার থেকে অনেক বেশি কিছু আমরা অর্জন করতে চাই একটা তিন মাস, ছয় মাসের কোর্স করে যেটা বাস্তবিক অর্থে অসম্ভব। কোনো কোর্স করেই ফুলস্ট্যাক ডেভেলপার হওয়ার সম্ভব না। ফুলস্ট্যাক ডেভেলপার হওয়ার জন্য দরকার ধৈর্য্য, পরিশ্রম এবং বার বার ব্যর্থ হওয়ার পরেও লেগে থাকার মানুষিকতা। কারণ ফুলস্ট্যাক ডেভেলপমেন্ট কোনো কোর্স মেটেরিয়াল না, ফুলস্ট্যাক ডেভেলপমেন্ট একটা জার্নি।\n\nভিডিওটা দেখে যদি মনে হয় আমার কথা সাথে আপনি ভিন্ন মত পোষণ করছেন তাহলে অবশ্যই আমাকে জানাতে পারেন। আর যদি ভালো লাগে তাহলে শেয়ার করতে পারেন।",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:share:7097831204464316416/",
+    "media": [
+      {
+        "src": "/fullstack-developer-journey.jpg",
+        "alt": "Full-stack development journey — course link preview",
+        "kind": "image"
+      }
+    ],
+    "video": false,
+    "externalLinks": [
+      "https://stacklearner.com",
+      "https://youtu.be/OaCcV0nsEO0"
+    ],
+    "title": "ফুলস্ট্যাক ডেভেলপার হওয়া একটি জার্নি, কোনো কোর্স মেটেরিয়াল নয়"
+  },
+  {
+    "urn": "urn:li:share:7091711583826948096",
+    "publishedAt": "2023-07-31T09:29:59.214000Z",
+    "publishedLabel": "Jul 31, 2023 · 3:29 PM",
+    "repostFrom": "Reposted from HM Nayem",
+    "text": "জীবনের দশটা বছর পার করেছি একটা স্বপ্ন নিয়ে। কিভাবে একটা সফটওয়্যার বানাতে হয়, শুরু থেকে শেষ পর্যন্ত কি কি প্রসেসের মধ্য দিয়ে যেতে হয়, কিভাবে স্কেল করতে হয়, কিভাবে একটা অ্যাপ্লিকেশন সিকিউর করতে হয়, মেইনটেইন করতে হয়। এর জন্য কোডিং শিখেছি, প্রোগ্রামিং প্রব্লেম সল্ভিং শিখেছি, ডেটা স্ট্রাকচার, অ্যাল্গোরিদম, অবজেক্ট অরিয়েন্টেড, ডিজাইন প্যাটার্ন, ডিজাইন প্রিন্সিপাল এর মতো জটিল সব কন্সেপ্ট শিখেছি। সফটওয়্যার ইঞ্জিনিয়ারিং শিখেছি, আর্কিটেকচার, সিস্টেম ডিজাইন শিখেছি, প্রজেক্ট ম্যানেজমেন্ট শিখেছি, ক্লাউড, ডেভঅপ্স নিয়ে তো এখনও প্রতিনিয়ত জ্ঞান অর্জন করে যাচ্ছি।\n\nএত কিছু শেখার পরে এসে বুঝলাম, এই সব জ্ঞান থাকলেই একটা ভালো প্রোডাক্ট বানানো যায় না। প্রোডাক্ট বানানোর জন্য ক্লিয়ারলি জানা দরকার যে আমি এক্স্যাক্টলি কি বানাবো। আমার কাস্টমারের বা ইউজারের প্রব্লেমটা কি, কি ফিচার বানালে তার প্রব্লেমটা সল্ভ হবে, কিভাবে ডিজাইন করলে ইউজার সব থেকে ইজিলি প্রোডাক্টটা ব্যবহার করতে পারবে। কিভাবে একটা প্রোডাক্ট বানাবো শেখার পরে আটকে গেলাম কি বানাবো তে এসে। এখন মনে হয় দিন শেষে আমার কাজ খাতা কলমে আঁকাআঁকি করা আর কিছু স্কেচ করা। এটাই যদি করবো তাহলে এত বছর এত কষ্ট করে এত কিছু কেন শিখলাম 😂? কারণ ভালো ভাবে প্ল্যান করা থাকলে ডেভেলপমেন্ট তো সবাই করতে করতে পারবে।\n\nবাই দ্যা ওয়ে, শুণ্য থেকে চিন্তা করা অনেক কঠিন একটা কাজ, শুণ্য থেকে কাস্টমারের রিকয়ারমেন্ট বুঝে কাষ্টম অ্যাপ্লিকেশন বানানো অনেক অনেক অনেক কঠিন একটা কাজ। এই কাজে আপনি কত ভালো প্রোগ্রামার সেই জ্ঞানটা খুব একটা কাজে আসে না, এখানে কাজে আসে আপনি কত ভালো ইউজার। একজন ভালো ইউজার না হলে আসলে ভালো প্রডাক্ট বানানো প্রায় অসম্ভব।",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:share:7091711583826948096/",
+    "media": [],
+    "video": false,
+    "externalLinks": [
+      "https://stacklearner.com"
+    ],
+    "title": "এত কিছু শেখার পরেও প্রোডাক্ট বানানো কঠিন কেন?"
+  },
+  {
+    "urn": "urn:li:groupPost:60878-7086641688785399808",
+    "publishedAt": "2023-07-17T09:44:02.042000Z",
+    "publishedLabel": "Jul 17, 2023 · 3:44 PM",
+    "repostFrom": "Reposted from Ai Mindshare",
+    "text": "Google Hiring Software Internship 2024 Apply Now !!!\n.\n.\n.\nApply Link\nhttps://lnkd.in/gByNRnEc\n.\n.\nFollow Sherlin 🙋🏻‍♀️ for more job alerts.\n.\nJoin telegram channel:https://t.me/jobztrackjobs\n.\n🤝#REPOST 💫 this to your #connections & get early access to updates about similar Jobs follow JobzTrack Alerts as it will not cost you anything but it will definitely get someone in need of an opportunity.\n\n#Google #homeoffice #share #internship #hiring #Apprenticeship #Google #freshersjobs #freshers #helpinghands #helpinghand #Engineeringjobs #jobs #itjobs #hrjobs #fresher #opportunities #intern #hiring #techjobs #openings #recruitment #recruiting #vacancy #engineer #jobopportunities #career #internship #customerservice #virtual #india #careers",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:groupPost:60878-7086641688785399808/",
+    "media": [
+      {
+        "src": "/google-software-internship.jpg",
+        "alt": "Google Hiring Software Internship 2024 link preview",
+        "kind": "image"
+      }
+    ],
+    "video": false,
+    "externalLinks": [
+      "https://www.jobztrack.in/internship/google-hiring-software-internship-2024-apply-now/"
+    ],
+    "title": "Google Hiring Software Internship 2024 — Apply Now"
+  },
+  {
+    "urn": "urn:li:share:7083502105193295873",
+    "publishedAt": "2023-07-08T17:48:26.983000Z",
+    "publishedLabel": "Jul 8, 2023 · 11:48 PM",
+    "repostFrom": null,
+    "text": "Alhamdulillah completed the Web development course of programming hero. With this course, I learn how to learn technology",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:share:7083502105193295873/",
+    "media": [
+      {
+        "src": "/programming-hero-web-development.jpg",
+        "alt": "Programming Hero Web Development course completion certificate",
+        "kind": "image"
+      }
+    ],
+    "video": false,
+    "externalLinks": [],
+    "title": "Completed the Web Development course at Programming Hero"
+  },
+  {
+    "urn": "urn:li:share:7073156861817995264",
+    "publishedAt": "2023-06-10T04:40:08.757000Z",
+    "publishedLabel": "Jun 10, 2023 · 10:40 AM",
+    "repostFrom": "Reposted from HM Nayem",
+    "text": "একটা বই কি কারোর জীবন পরিবর্তন করতে পারে?\n\nএই প্রশ্নের উত্তর নির্ভর করছে আপনি কিভাবে একটা বই পড়েন, কিভাবে লেখকের কথা বা গল্পকে ভিজ্যুয়ালাইজ করেন, কিভাবেই লেখকের দেওয়া দিক নির্দেশনা মেনে চলেন পুরোপুরিই তার ওপরে। আপনাদের কথা বলতে পারি না, তবে আমার এই ছোট্ট জীবনে যতটুকু অর্জন তার পিছনে অনেক গুলো বইয়ের ভূমিকা রয়েছে।\n\nকিছু বই আছে আমি বার বার পড়ি। কৃতজ্ঞতা বোধ থেকে বার বার পড়ি। তার মধ্যে সর্বোপ্রথম বই হচ্ছে রিচ ড্যাড পুর ড্যাড। এই বইটা আমার ফিন্যান্সিয়াল জীবন পরিবর্তনে অনেক বড় ভূমিকা রেখেছে। এই বই পড়ে আমি পার্সোনাল ফিন্যান্সে এক্সপার্ট হয়ে গেছি ব্যাপারটা তা না। তবে এই বই আমাকে মিডলক্লাস মেন্টালিটি থেকে বের হয়ে আসতে সাহায্য করেছে। মিডল ক্লাস ফ্যামিলি যে কেন আস্তে আস্তে লোয়ার ক্লাস হতে থাকে সেটা বুঝতে সাহায্য করেছে। পার্সোনাল ফিন্যান্স একজন মানুষের জন্য কত গুরুত্বপূর্ণ বিষয় সেটা অনুধাবন করতে সাহায্য করেছে।\n\nআপনাদের মধ্যে অনেকেই মাঝে মাঝে মোটিভেশন হারিয়ে ফেলেন। আনলিমিটেড মোটিভেশনের বাক্স হচ্ছে আমার পছন্দের তালিকায় থাকা দ্বিতীয় বইটি - থিংক এন্ড গ্রো রিচ। ১৯৩৭ সালে রিলিজ পাওয়া একটা বই, প্রায় এক শতাব্দী পরেও যে এতটা বাস্তবিক হতে পারে, এতটা মোটিভেট করতে পারে তা আসলে বইটা না পড়লে আপনি বিশ্বাস করতে পারবেন না। নেপোলিয়ন হিল সাহেব সেই সময়কার ৫০০ জন ধনী ব্যক্তির জীবনী রিসার্স করে কিছু গল্প এবং প্রিন্সিপাল তৈরি করেছেন। যা আজকে দিনে এসেও রিলেভেন্ট এবং আগামী একশ বছর পরেও রিলেভেন্ট থাকবে বলেই আমার মনে হয়।\n\nউদ্দ্যোক্তা জীবনে যখন চারপাশে ব্যর্থতার গ্লানি ঘুরপাক খাচ্ছে সেই সময় এসে পড়ার সুযোগ হয় আরও দুইটি বই, দ্যা ফাইভ টেম্পটেশন অব এ সিইও এবং দ্যা ফাইভ ডিসফাংশন অব এ টিম। বই দুইটা পড়ার সময় মনে হচ্ছিল কেন এত দেরী করলাম বই দুইটা পড়তে। এই দুইটা বই পড়ার পরে উদ্দ্যোক্তা হওয়ার চেষ্টা করলে হয়তো সব কিছু অন্যরকমও হতে পারতো। আর তার পরপরই পড়ি দ্যা নিউ ওয়ান মিনিট ম্যানেজার। এই বইটা আমাকে প্রোডাক্টিভ হতে সাহায্য করেছে, কাজ ডেলিগেট করা শিখিয়েছে যেখানে আমার অসম্ভব রকমের দূর্বলতা ছিল।\n\nএবার একটু প্রোগ্রামিং এর বই এর কথা বলা যাক। অনেক বছর আগে, প্রায় ৮-৯ বছর আগে পড়েছিলাম হেড ফার্স্ট প্রোগ্রামিং। বইটা মূলত পাইথনে লেখা ছিল আর তখন আমি পাইথন পারতাম না। কিন্তু এই বইটা বোঝার জন্য আমার পাইথন বোঝার প্রয়োজন হয়নি। একজন প্রোগ্রামার কিভাবে চিন্তা করে সেটা বুঝতে অনেক হেল্প করেছিল এই বইটা। এই বইটাই ছিল হেড ফার্স্ট সিরিজের পড়া আমার প্রথম বই। আমি অবাক হয়ে ভাবছিলাম এইভাবেও বই লেখা যায়? এর পরে অনেক গুলো হেড ফার্স্ট সিরিজের বই পড়ি। তবে হেড ফার্স্ট ডিজাইন প্যাটার্ন ছিল একটা উল্লেখ যোগ্য বই যা ডিজাইন প্যাটার্ন বুঝতে এবং আমার আর্কিটেকচারাল থিংকিং গ্রো করতে অনেক বড় ভূমিকা পালন করেছিল।\n\nডেটা স্ট্রাকচার এন্ড অ্যাল্গোরিদম ইন জাভা বাই Michael T. Goodrich এটা ছিল আমার জীবনের অন্যতম সেরা একটা বই। এক কথায় লাইফ চেঞ্জিং একটা বই। বইটা পড়া শুরু করেছিলাম ৮-৯ বছর আগে। বইটা ভালো ভাবে শেষ করতে আমার প্রায় ২ বছর সময় লেগেছিল। প্রথম চার পাঁচ বার পড়ার পরেো আমি এর আগা মাথা কিছুই বুঝতে পারিনি। তারপরে যখন প্রতিটা বিষয় বোঝা শুরু করলাম তখন আস্তে আস্তে সব কিছু পানির মতো পরিষ্কার হতে শুরু করলো। জাভা, ডেটা স্ট্রাকচার, অ্যাল্গোরিদম এবং অপ্টিমাইজ কোড লেখার যতটুকু দক্ষতা আমার আছে তার পিছনে প্রত্যক্ষ এবং পরোক্ষ ভাবে এই বইয়ের ভূমিকা রয়েছে।\n\nবাকি অংশ প্রথম কমেন্টে।",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:share:7073156861817995264/",
+    "media": [],
+    "video": false,
+    "externalLinks": [
+      "https://stacklearner.com"
+    ],
+    "title": "একটা বই কি কারোর জীবন পরিবর্তন করতে পারে?"
+  },
+  {
+    "urn": "urn:li:share:7068444411860307968",
+    "publishedAt": "2023-05-28T04:34:33.134000Z",
+    "publishedLabel": "May 28, 2023 · 10:34 AM",
+    "repostFrom": "Reposted from HM Nayem",
+    "text": "অনেক দিন ধরে স্কিল ডেভেলপমেন্ট করার পর মাঝে মধ্যে আপনার কি মনে হয় না যে আর কত শিখবো? এবার তো কিছু একটা করা দরকার। এবার তো কিছু টাকা পয়সা উপার্জন করা দরকার। টাকা পয়সা উপার্জনের জন্য মনস্থির করে যেই আপনি রাস্তায় নামতে যাবেন হঠাত আপনার মনে হল, আমি তো এইটা পারি না, আমি তো সেইটা পারি না। থাক, আগে এই গুলো ভালো করে শিখে নিয়ে তারপরেই ফ্রিল্যান্সিং করবো, জবে অ্যাপ্লাই করবো।\n\nআপনাদের কি এই রকম কখনও হয়েছে? আমার কিন্তু জীবনে অনেক বার হয়েছে। বার বার নিজের স্কিল বিক্রি করতে চেয়েছি আর বার বার থেমে গিয়েছি। বার বার ভয় পেয়েছি, যদি আমাকে কোনো টাস্ক দিলে আমি না পারি, যদি ক্লাইন্টের প্রজেক্ট নেওয়ার পরে তুলতে না পারি, যদি রিজিউমি সাবমিট করার পরে কোনো রিপ্লে না পাই, যদি আমার কাজ দেখে সবাই হাসাহাসি করে, তখন কি হবে?\nআপনার কি মনে হয়? আমার এই ভয়ের কারণ কি? এটা কি শুধুই টেকনিক্যাল স্কিলের অভাব? না কি অন্য কিছু?\n\nনা, এটা টেকনিক্যাল স্কিলের অভাব না। কারণ, আমি আমার থেকেও কম টেকনিক্যাল স্কিলের মানুষকে উপার্জন করতে দেখেছি। তাহলে এই ভয়ের কারণ কি হতে পারে?\n\nআমার ভয়ের পিছনের কারণ ছিল নিজেকে বিক্রি করতে পারার অযোগ্যতা। আমি প্রচুর টেকনিক্যাল স্কিল অর্জন করলেও নিজেকে বিক্রি করার স্কিল কখনও অর্জন করি নি। সবার মুখে শুনেছি ভালো প্রোগ্রামারদের নাকি বড় বড় কোম্পানিরা ঘরে এসে চাকুরি দিয়ে যায়। তাই আমি ও ছুটেছি টেকনিক্যাল স্কিলের পিছনে। কেউ কখনও বলেনি যে আমি, আমার স্কিল একটা পণ্য, আমাকে এটা বিক্রি করাও শিখতে হবে। আর স্বাভাবিক ভাবেই বিক্রি করতে না পারলে তো আমার প্রোডাক্ট ঘরে বসে থেকেই মরিচা ধরে যাবে, কেউ কিনবে না।\n\nতাই টেকনিক্যাল স্কিলের পাশাপাশি আমাদের শিখতে হবে কিভাবে নিজের স্কিলকে বিক্রি করা যায়। কিভাবে সবার সামনে নিজের স্কিল গুলোকে শোকেস করানো যায়। কিভাবে ভীড়ের মধ্যেও নিজের একটা আলাদা আইডেন্টিটি তৈরি করা যায়। কিভাবে শত শত কম্পিটিশনের ভিড়ে নিজের দিকে ক্লায়েন্টের বা রিক্রুইটারের নজর কেড়ে নেওয়া যায়। ঘরে বসে টাকা উপার্জনের জন্য ফ্রিল্যান্সিং এর কোর্স করাটা জরুরি নয়, জরুরি হচ্ছে নিজের স্কিল বিক্রি করার দক্ষতা অর্জন করা। কারণ নিজের স্কিল বিক্রি করতে না পারলে হাজারটা ফ্রিল্যান্সিং প্ল্যাটফর্মের একাউন্টও আপনাকে উপার্জন এনে দিতে পারবে না।\n\nবিক্রি করতে জানলে প্রতিটা ছোট ছোট স্কিলকেই বিক্রি করা যায়। আপনি হয়তো আপনার আশেপাশে অনেককেই এইচটিএমএল সিএসএস দিয়ে বানানো সুন্দর সুন্দর টেমপ্লেট বিক্রি করতে দেখবেন। আমি অনেককে জাভাস্ক্রিপ্ট দিয়ে লেখা ছোট ছোট স্ক্রিপ্ট বিক্রি করতে দেখি। পাওয়ারপয়েন্ট দিয়ে বানানো প্রেসেন্টেশন স্লাইড বিক্রি করতে দেখি। নোশন এর টেমপ্লেট বিক্রি করতে দেখি। কত ছোট ছোট স্কিল, শুধুমাত্র সেলিং পাওয়ার ব্যবহার করে অর্থ উপার্জন করছে।\n\nবাকিটা প্রথম কমেন্টে।",
+    "permalink": "https://www.linkedin.com/feed/update/urn:li:share:7068444411860307968/",
+    "media": [],
+    "video": false,
+    "externalLinks": [
+      "https://stacklearner.com"
+    ],
+    "title": "স্কিল শেখা নয়, নিজের স্কিল বিক্রি করা শিখতে হবে"
+  }
+]

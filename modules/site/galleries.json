@@ -1,0 +1,122 @@
+{
+  "terraignis": {
+    "title": "TerraIgnis — NASA Space Apps Challenge 2026",
+    "images": [
+      {
+        "src": "/project/terraIgnish/all-screen.jpeg",
+        "alt": "TerraIgnis Multi-Screen Dashboard Overview"
+      }
+    ]
+  },
+  "proctor": {
+    "title": "DIU Smart AI Proctor — UI & Chat Workflows",
+    "images": [
+      {
+        "src": "/project/Diu Smart Ai Proctor/1751654420968.jpeg",
+        "alt": "DIU Smart Proctor Landing Page"
+      },
+      {
+        "src": "/project/Diu Smart Ai Proctor/1751654436569.jpeg",
+        "alt": "DIU Smart Proctor Screen 2"
+      },
+      {
+        "src": "/project/Diu Smart Ai Proctor/1751654444285.jpeg",
+        "alt": "DIU Smart Proctor Screen 3"
+      },
+      {
+        "src": "/project/Diu Smart Ai Proctor/1751654456265.jpeg",
+        "alt": "AI Proctor RAG Chat with Source Citations"
+      },
+      {
+        "src": "/project/Diu Smart Ai Proctor/1751654465180.jpeg",
+        "alt": "Start a New Chat Modal (English & Bangla / Voice & Text)"
+      },
+      {
+        "src": "/project/Diu Smart Ai Proctor/1751654475628.jpeg",
+        "alt": "DIU Smart Proctor Screen 6"
+      },
+      {
+        "src": "/project/Diu Smart Ai Proctor/1751654484413.jpeg",
+        "alt": "DIU Smart Proctor Screen 7"
+      },
+      {
+        "src": "/project/Diu Smart Ai Proctor/1751654492494.jpeg",
+        "alt": "DIU Smart Proctor Screen 8"
+      }
+    ]
+  },
+  "transport": {
+    "title": "DIU Transport Management System — Portal & Admin",
+    "images": [
+      {
+        "src": "/project/Transport Management System/1751652855917.jpeg",
+        "alt": "Admin Analytics Dashboard"
+      },
+      {
+        "src": "/project/Transport Management System/1751652882805.jpeg",
+        "alt": "Transport Portal Screen 2"
+      },
+      {
+        "src": "/project/Transport Management System/1751652912389.jpeg",
+        "alt": "Transport Portal Screen 3"
+      },
+      {
+        "src": "/project/Transport Management System/1751652944143.jpeg",
+        "alt": "Student Profile & Transaction History"
+      },
+      {
+        "src": "/project/Transport Management System/1751652972197.jpeg",
+        "alt": "Transport Portal Screen 5"
+      },
+      {
+        "src": "/project/Transport Management System/1751653012464.jpeg",
+        "alt": "Subscription Package Creation"
+      },
+      {
+        "src": "/project/Transport Management System/1751653032651.jpeg",
+        "alt": "Transport Portal Screen 7"
+      },
+      {
+        "src": "/project/Transport Management System/1751653058123.jpeg",
+        "alt": "Transport Portal Screen 8"
+      },
+      {
+        "src": "/project/Transport Management System/1751653076750.jpeg",
+        "alt": "Transport Portal Screen 9"
+      },
+      {
+        "src": "/project/Transport Management System/1751653093125.jpeg",
+        "alt": "Transport Portal Screen 10"
+      },
+      {
+        "src": "/project/Transport Management System/1751653108019.jpeg",
+        "alt": "Transport Portal Screen 11"
+      }
+    ]
+  },
+  "aquarium": {
+    "title": "Smart Aquarium & Fish Farm Monitoring System — Hardware Prototype",
+    "images": [
+      {
+        "src": "/project/Smart Aquarium Management System/1777209443857.jpeg",
+        "alt": "Water Level LCD Module & Controls"
+      },
+      {
+        "src": "/project/Smart Aquarium Management System/1777209444011.jpeg",
+        "alt": "Aquarium Prototype Hardware View 2"
+      },
+      {
+        "src": "/project/Smart Aquarium Management System/1777209444026.jpeg",
+        "alt": "Aquarium Prototype Hardware View 3"
+      },
+      {
+        "src": "/project/Smart Aquarium Management System/1777209444112.jpeg",
+        "alt": "Turbidity Sensor & Pump Wiring"
+      },
+      {
+        "src": "/project/Smart Aquarium Management System/1777209444285.jpeg",
+        "alt": "Live Tank & Sensor Integration Test"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+import {allowed} from './policy.mjs';import assert from 'node:assert/strict';import test from 'node:test';test('missing Google verification denied',()=>assert(!allowed({email:'mdzihad2244@gmail.com'})))

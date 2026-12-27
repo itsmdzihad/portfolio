@@ -3,22 +3,12 @@
    ========================================================================== */
 
 (function () {
-  const htmlEl = document.documentElement;
   const themeToggle = document.getElementById("themeToggle");
   const floatingNav = document.getElementById("floatingNav");
   const mobileNavBtn = document.getElementById("mobileNavBtn");
   const toastEl = document.getElementById("toast");
 
-  // Dark / Light mode toggle with persistence
-  const savedTheme = localStorage.getItem("zihad-portfolio-theme");
-  if (savedTheme === "dark" || savedTheme === "light") {
-    htmlEl.setAttribute("data-theme", savedTheme);
-  }
-  themeToggle?.addEventListener("click", () => {
-    const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    htmlEl.setAttribute("data-theme", next);
-    localStorage.setItem("zihad-portfolio-theme", next);
-  });
+  window.bindThemeToggle(themeToggle);
 
   const yearEl = document.getElementById("year");
   if (yearEl) {
@@ -37,7 +27,7 @@
   const navSectionLinks = Array.from(document.querySelectorAll('.floating-nav a[href^="#"]'))
     .filter((a) => a.getAttribute("href") !== "#top");
   const navSections = navSectionLinks
-    .map((a) => document.querySelector(a.getAttribute("href")))
+    .map((a) => document.getElementById(a.hash.slice(1)))
     .filter(Boolean);
 
   const updateActiveNav = () => {
@@ -69,7 +59,7 @@
   toggleBackToTop();
 
   backToTopBtn?.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   });
 
   // Toast helper
@@ -85,7 +75,7 @@
   // Copy buttons
   document.querySelectorAll(".copy-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      const value = btn.getAttribute("data-copy") || "";
+      const value = btn.dataset.copy === 'email' ? contactEmailAddress() : btn.dataset.copy || '';
       try {
         await navigator.clipboard.writeText(value);
         showToast(`Copied: ${value}`);
@@ -97,6 +87,7 @@
 
   // Contact form -> opens prefilled email client + shows feedback
   const contactForm = document.getElementById("contactForm");
+  const contactEmailAddress = () => document.querySelector('.social-circle[href^="mailto:"]')?.getAttribute('href')?.slice(7) || '';
   contactForm?.addEventListener("submit", (e) => {
     e.preventDefault();
     const name = document.getElementById("contactName")?.value.trim() || "";
@@ -105,7 +96,7 @@
     const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
     const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
     showToast("Opening email client...");
-    window.location.href = `mailto:mdzihad2244@gmail.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:${contactEmailAddress()}?subject=${subject}&body=${body}`;
   });
 
   // Repository Filtering
@@ -113,7 +104,10 @@
   const repoCards = document.querySelectorAll("#repoGrid .repo-card");
   filterBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
-      filterBtns.forEach((b) => b.classList.remove("active"));
+      filterBtns.forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
       btn.classList.add("active");
       const filter = btn.getAttribute("data-filter") || "all";
       repoCards.forEach((card) => {
@@ -126,7 +120,7 @@
   });
 
   // Project Galleries
-  const galleries = {
+  const galleries = JSON.parse(document.getElementById('top')?.dataset.galleries || 'null') ?? {
     terraignis: {
       title: "TerraIgnis — NASA Space Apps Challenge 2026",
       images: [
@@ -250,7 +244,7 @@
     btn.addEventListener("click", () => {
       const key = btn.getAttribute("data-project");
       const g = key ? galleries[key] : null;
-      if (g) openModal(g.title, g.images);
+      if (g?.images.length) openModal(g.title, g.images);
     });
   });
 
@@ -313,3 +307,18 @@
     reveals.forEach((el) => el.classList.add("visible"));
   }
 })();
+const portrait = document.querySelector('.hero-portrait');
+const plane = portrait?.querySelector('.portrait-plane');
+if (portrait && plane) {
+  const motion = matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+  const reset = () => { plane.style.transform = ''; };
+  portrait.onpointermove = event => {
+    if (!motion.matches) return;
+    const box = portrait.getBoundingClientRect();
+    const x = (event.clientX - box.left) / box.width - .5;
+    const y = (event.clientY - box.top) / box.height - .5;
+    plane.style.transform = `perspective(900px) rotateY(${14*x}deg) rotateX(${-10*y}deg)`;
+  };
+  portrait.onpointerleave = reset;
+  motion.addEventListener('change', reset);
+}
