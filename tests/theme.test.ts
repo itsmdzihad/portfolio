@@ -64,3 +64,11 @@ test("public pages, article previews and dashboard support the dark palette", ()
     }
   }
 });
+
+test("blog article links use the readable dark-theme link color", () => {
+  const blog = readFileSync("app/blog/blog.css", "utf8");
+  const story = readFileSync("app/story.css", "utf8");
+  assert.match(blog, /\[data-theme="dark"\] \.blog-page\s*\{[^}]*--blog-link:\s*#b2b6ff/);
+  assert.match(blog, /\.blog-page \.story a[^{]*\{[^}]*color:\s*var\(--blog-link\)/);
+  assert.match(story, /html\[data-theme="dark"\] \.story a\s*\{[^}]*#b2b6ff/);
+});

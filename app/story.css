@@ -27,7 +27,7 @@ html[data-theme="dark"] { color-scheme: dark; }
 #pageThemeToggle span::before { content: '☾'; }
 [data-theme="dark"] #pageThemeToggle { background: #212635; border-color: #394258; color: #f4f5f8; }
 [data-theme="dark"] #pageThemeToggle span::before { content: '☼'; }
-[data-theme="dark"] .story a { color: #b2b6ff; }
+html[data-theme="dark"] .story a { color: #b2b6ff; }
 [data-theme="dark"] .story blockquote { background: #212635; color: #d9ddeb; border-color: #929aff; }
 [data-theme="dark"] .story pre { background: #090b10; }
 [data-theme="dark"] .story :not(pre)>code { background: #292f41; color: #eef0ff; }
