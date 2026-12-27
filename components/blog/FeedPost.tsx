@@ -10,7 +10,7 @@ export async function FeedPost({post,detail=false,priority=false}:{post:FeedItem
  const codePoints=detail?null:Array.from(post.body);
  return <article className="blog-card" data-post-id={post._id}><header>{profile&&<img width="46" height="46" src={profile.image} alt=""/>}<div><strong>{profile?.name}</strong><small>{profile&&`${profile.role} · `}<time dateTime={postDateValue(post)}>{date}</time></small></div><span>{post.video?'Video':'Article'}</span></header>
  {detail?<h1>{post.title}</h1>:<h2><a href={href}>{post.title}</a></h2>}
- <Story {...post} priority={priority||detail} body={codePoints&&codePoints.length>850?codePoints.slice(0,820).join('').replace(/!\[[^\]]*(?:\]\([^)]*)?$/,'').replace(/\[[^\]]*$/,'')+'…':post.body}/>
+ <Story {...post} priority={priority||detail} preview={!detail} coverHref={detail?undefined:href} body={codePoints&&codePoints.length>850?codePoints.slice(0,820).join('').replace(/!\[[^\]]*(?:\]\([^)]*)?$/,'').replace(/\[[^\]]*$/,'')+'…':post.body}/>
  {!detail&&<footer><a href={href}>Open {post.video?'post':'article'} →</a></footer>}
  </article>
 }

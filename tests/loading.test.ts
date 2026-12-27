@@ -59,6 +59,23 @@ test('dashboard shows the relevant placeholder while the selected tool is loadin
  }
 });
 
+test('feed covers open their post and YouTube or LinkedIn videos embed on detail pages',async()=>{
+ const post={_id:'post',title:'Video post',body:'Body',cover:'/api/media/cover',alt:'Cover',video:'https://www.linkedin.com/feed/update/urn:li:activity:7532755492272607232/',publishedAt:'',updatedAt:'2025-01-01T00:00:00Z'};
+ const feed=render(await FeedPost({post}));
+ assert.match(feed,/<a class="story-cover-link" href="\/blog\/post">/);
+ assert.ok(feed.includes('Watch video on LinkedIn'));
+ assert.ok(!feed.includes('<iframe'));
+ const linkedin=render(createElement(Story,{body:'',cover:'',alt:'',video:post.video}));
+ assert.ok(linkedin.includes('src="https://www.linkedin.com/embed/feed/update/urn:li:activity:7532755492272607232"'));
+ assert.ok(linkedin.includes('Open on LinkedIn'));
+ const direct=render(createElement(Story,{body:'',cover:'',alt:'',video:'https://www.linkedin.com/embed/feed/update/urn:li:activity:7532755492272607232?compact=true'}));
+ assert.ok(direct.includes('src="https://www.linkedin.com/embed/feed/update/urn:li:activity:7532755492272607232?compact=true"'));
+ const postLink=render(createElement(Story,{body:'',cover:'',alt:'',video:'https://www.linkedin.com/posts/zihad_dcam-activity-7532755492272607232-abc'}));
+ assert.ok(postLink.includes('src="https://www.linkedin.com/embed/feed/update/urn:li:activity:7532755492272607232"'));
+ const youtube=render(createElement(Story,{body:'',cover:'',alt:'',video:'https://youtu.be/dQw4w9WgXcQ'}));
+ assert.ok(youtube.includes('src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"'));
+});
+
 test('blog routes keep real 404 status instead of streaming a parent loading shell',()=>{
  assert.equal(existsSync('app/loading.tsx'),false);
  assert.equal(existsSync('app/blog/[id]/loading.tsx'),false);
