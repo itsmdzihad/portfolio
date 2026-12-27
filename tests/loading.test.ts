@@ -15,6 +15,7 @@ test('owner navigation stays separate from editable portfolio fields',async()=>{
  for(const owner of [false,true]){
   for(const html of [render(renderSection('navbar',site,[],owner)),render(createElement(BlogNav,{owner}))]){
    assert.match(html,/href="\/blog"/);
+   if(html.includes('aria-label="Blog navigation"'))assert.ok(html.includes('← Back to all posts'));
    assert.equal((html.match(/href="\/dashboard"/g)??[]).length,owner?1:0);
    assert.equal(html.includes('Dashboard'),owner);
   }
@@ -59,21 +60,34 @@ test('dashboard shows the relevant placeholder while the selected tool is loadin
  }
 });
 
-test('feed covers open their post and YouTube or LinkedIn videos embed on detail pages',async()=>{
- const post={_id:'post',title:'Video post',body:'Body',cover:'/api/media/cover',alt:'Cover',video:'https://www.linkedin.com/feed/update/urn:li:activity:7532755492272607232/',publishedAt:'',updatedAt:'2025-01-01T00:00:00Z'};
+test('feed covers open their post while LinkedIn stays a link and YouTube embeds',async()=>{
+ const linkedinUrl='https://www.linkedin.com/feed/update/urn:li:activity:7532755492272607232/';
+ const post={_id:'post',title:'Video post',body:'Body',cover:'/api/media/cover',alt:'Cover',video:linkedinUrl,publishedAt:'',updatedAt:'2025-01-01T00:00:00Z'};
  const feed=render(await FeedPost({post}));
  assert.match(feed,/<a class="story-cover-link" href="\/blog\/post">/);
  assert.ok(feed.includes('Watch video on LinkedIn'));
  assert.ok(!feed.includes('<iframe'));
- const linkedin=render(createElement(Story,{body:'',cover:'',alt:'',video:post.video}));
- assert.ok(linkedin.includes('src="https://www.linkedin.com/embed/feed/update/urn:li:activity:7532755492272607232"'));
- assert.ok(linkedin.includes('Open on LinkedIn'));
- const direct=render(createElement(Story,{body:'',cover:'',alt:'',video:'https://www.linkedin.com/embed/feed/update/urn:li:activity:7532755492272607232?compact=true'}));
- assert.ok(direct.includes('src="https://www.linkedin.com/embed/feed/update/urn:li:activity:7532755492272607232?compact=true"'));
- const postLink=render(createElement(Story,{body:'',cover:'',alt:'',video:'https://www.linkedin.com/posts/zihad_dcam-activity-7532755492272607232-abc'}));
- assert.ok(postLink.includes('src="https://www.linkedin.com/embed/feed/update/urn:li:activity:7532755492272607232"'));
- const youtube=render(createElement(Story,{body:'',cover:'',alt:'',video:'https://youtu.be/dQw4w9WgXcQ'}));
- assert.ok(youtube.includes('src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"'));
+ const detail=render(await FeedPost({post,detail:true}));
+ assert.match(detail,/data-detail="true"/);
+ assert.equal(detail.includes('story-cover-link'),false);
+ const linkedin=render(createElement(Story,{body:'Body',cover:'',alt:'',video:linkedinUrl}));
+ assert.ok(linkedin.includes('href="'+linkedinUrl+'"'));
+ assert.ok(linkedin.includes('Watch video on LinkedIn'));
+ assert.ok(!linkedin.includes('<iframe'));
+ assert.ok(!linkedin.includes('linkedin.com/embed/'));
+ const withOriginalLink=render(createElement(Story,{body:`[Watch the original video on LinkedIn ↗](${linkedinUrl})`,cover:'',alt:'',video:linkedinUrl}));
+ assert.equal(withOriginalLink.includes('Watch video on LinkedIn'),false);
+ assert.ok(!withOriginalLink.includes('<iframe'));
+ for(const url of ['https://www.linkedin.com/embed/feed/update/urn:li:activity:7532755492272607232?compact=true','https://www.linkedin.com/posts/zihad_dcam-activity-7532755492272607232-abc']){
+  const html=render(createElement(Story,{body:'',cover:'',alt:'',video:url}));
+  assert.ok(html.includes('Watch video on LinkedIn'),url);
+  assert.ok(!html.includes('<iframe'),url);
+ }
+ for(const [url,id] of [['https://youtu.be/dQw4w9WgXcQ','dQw4w9WgXcQ'],['https://www.youtube.com/watch?v=dQw4w9WgXcQ','dQw4w9WgXcQ'],['https://www.youtube.com/shorts/dQw4w9WgXcQ','dQw4w9WgXcQ'],['https://www.youtube.com/live/dQw4w9WgXcQ','dQw4w9WgXcQ']]){
+  const html=render(createElement(Story,{body:'',cover:'',alt:'',video:url}));
+  assert.ok(html.includes(`src="https://www.youtube-nocookie.com/embed/${id}"`),url);
+  assert.match(html,/<iframe [^>]*title="YouTube video"/);
+ }
 });
 
 test('blog routes keep real 404 status instead of streaming a parent loading shell',()=>{

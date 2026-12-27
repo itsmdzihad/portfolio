@@ -1,8 +1,10 @@
 import {DashboardLink} from '@/components/DashboardLink';
+import {BackToPosts} from './BackToPosts';
 
 export function BlogNav({owner}:{owner:boolean}){
  return <nav aria-label="Blog navigation">
-  <a href="/">← Portfolio</a>
+  <BackToPosts/>
+  <a className="nav-back-feed" href="/">← Portfolio</a>
   <a href="/blog">Blog</a>
   <DashboardLink owner={owner}/>
  </nav>;

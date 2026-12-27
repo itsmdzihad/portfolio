@@ -127,7 +127,7 @@ async function check(browser,script,width){
   await button('Undo').click();await button('Redo').click();await live.locator('strong').filter({hasText:'Tiptap'}).waitFor();
   await button('Link').click();await p.getByLabel('Link URL').fill('https://example.org');await button('Apply link').click();
   await live.locator('a[href="https://example.org"]').waitFor();
-  await button('Cover & video').click();await p.getByPlaceholder('YouTube or LinkedIn video link').fill('https://example.org/video.mp4');await button('Cover & video').click();
+  await button('Cover & video').click();await p.getByPlaceholder('YouTube video link').fill('https://example.org/video.mp4');await button('Cover & video').click();
   await mode('Markdown').click();assert.match(await raw.inputValue(),/\*\*Tiptap\*\*/);
   await p.evaluate(()=>window.submitted=null);await button('Publish').click();await p.waitForFunction(()=>Boolean(window.submitted));
   assert.deepEqual(await p.evaluate(()=>[window.submitted.title,window.submitted.published,window.submitted.video]),['My post',true,'https://example.org/video.mp4']);
