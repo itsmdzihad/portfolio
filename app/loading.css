@@ -1,0 +1,50 @@
+/* Stable outlines, no timers or motion. Keep these usable before route CSS arrives. */
+.placeholder-layout,.placeholder-dashboard { --shade: #e4e7ee; --edge: #d9dee7; --sheet: #fff; }
+[data-theme="dark"] :is(.placeholder-layout,.placeholder-dashboard) { --shade: #272d3c; --edge: #303747; --sheet: #171b26; }
+.placeholder-layout span,.placeholder-sidebar span { display: block; background: var(--shade); border-radius: 8px; }
+.placeholder-layout *, .placeholder-dashboard * { box-sizing: border-box; }
+.placeholder-lines { display: grid; gap: 14px; }
+.placeholder-lines span { height: 14px; }
+.placeholder-lines span:last-child { width: 60%; }
+.placeholder-heading { height: clamp(40px,6vw,68px); width: 26%; margin-bottom: 24px; }
+.placeholder-title { width: 70%; height: 32px; margin: 24px 0; }
+.placeholder-blog .blog-card { margin-top: 36px; }
+.placeholder-author { display: flex; align-items: center; gap: 12px; }
+.placeholder-author > span { width: 46px; height: 46px; border-radius: 50%; }
+.placeholder-author .placeholder-lines { width: 35%; gap: 8px; }
+.placeholder-cover { aspect-ratio: 16/9; margin-bottom: 26px; }
+.story img.story-cover { width: 100%; aspect-ratio: auto 16/9; background: color-mix(in srgb,currentColor 5%,transparent); }
+body:has(.placeholder-home) { margin: 0; }
+body:has(.placeholder-home) #pageThemeToggle { display: none; }
+.placeholder-home { min-height: 100svh; padding: 1.25rem 6vw; }
+[data-theme="dark"] .placeholder-home { background: #10131b; }
+.placeholder-home .placeholder-nav { width: min(100%,980px); height: 52px; margin: auto; border-radius: 36px; }
+.placeholder-hero { max-width: 660px; margin: auto; padding-top: clamp(86px,18svh,230px); }
+.placeholder-hero .placeholder-lines { justify-items: center; }
+.placeholder-hero .placeholder-lines:first-child span { height: clamp(24px,3.6vw,46px); width: 94%; }
+.placeholder-hero .placeholder-lines:first-child span:nth-child(2) { width: 70%; }
+.placeholder-hero .placeholder-lines:first-child span:last-child { width: 63%; }
+.placeholder-hero .placeholder-lines + .placeholder-lines { margin-top: 28px; }
+.placeholder-hero > span { margin: 42px auto 0; width: min(68%,380px); aspect-ratio: 7/8; border-radius: 50% 50% 18px 18px; }
+.placeholder-dashboard { display: grid; grid-template-columns: 235px minmax(0,1fr); min-height: 100dvh; }
+.placeholder-sidebar,.placeholder-header { background: var(--sheet); border: 0 solid var(--edge); }
+.placeholder-sidebar { padding: 24px; border-right-width: 1px; }
+.placeholder-sidebar .placeholder-lines + .placeholder-lines { margin-top: 60px; gap: 32px; }
+.placeholder-header { height: 64px; border-bottom-width: 1px; }
+.placeholder-workspace { margin: 0 auto; max-width: 72rem; padding: 16px clamp(16px,4vw,32px); }
+.placeholder-panel .placeholder-title { width: min(60%,245px); }
+.placeholder-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.placeholder-grid span { aspect-ratio: 16/9; }
+.placeholder-workspace .placeholder-grid span { aspect-ratio: auto; height: 112px; }
+.placeholder-toolbar { height: 48px; }
+.placeholder-form { background: var(--sheet); margin-top: 20px; padding: 26px; border: 1px solid var(--edge); border-radius: 14px; }
+.placeholder-form .placeholder-lines + .placeholder-lines { margin-top: 42px; }
+@media (max-width: 1023px) {
+ .placeholder-dashboard { grid-template-columns: minmax(0,1fr); }
+ .placeholder-sidebar { display: none; }
+}
+@media (max-width: 720px) {
+ .placeholder-hero { padding-top: 12svh; }
+ .placeholder-grid { gap: 8px; }
+ .placeholder-media .placeholder-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

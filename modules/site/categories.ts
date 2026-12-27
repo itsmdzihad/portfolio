@@ -7,8 +7,8 @@ export const categories:Record<string,string[]>={
   Galleries:['terraignis','proctor','transport','aquarium'],
   'Site settings':['blog','footer','links','settings'],
 };
-export function grouped(groups: Group[]) {
-  const organized=new Map<string,Group[]>();
+export function grouped<T extends Pick<Group,'id'>>(groups: T[]) {
+  const organized=new Map<string,T[]>();
   for(const [name,ids] of Object.entries(categories)){
     const items=ids.flatMap(id=>groups.filter(g=>g.id===id));
     if(items.length)organized.set(name,items);

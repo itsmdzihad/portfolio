@@ -1,5 +1,7 @@
 body{font-family:'Plus Jakarta Sans Variable',sans-serif}
 .floating-nav{max-width:calc(100vw - 1.5rem)}
+@media (min-width:721px) and (max-width:1220px){.floating-nav:has(.nav-dashboard) a{padding-inline:.5rem}}
+@media (min-width:721px) and (max-width:840px){.floating-nav:has(.nav-dashboard){gap:2px}.floating-nav:has(.nav-dashboard) a{padding-inline:.35rem;font-size:.8rem}}
 @media (min-width:721px) and (max-width:1130px){.floating-nav a{padding-inline:.55rem}.floating-nav .nav-ext--linkedin,.floating-nav .nav-ext--github{display:none}}
 @media (max-width:720px){.floating-nav a.nav-blog:not(.nav-brand):not(.nav-cta){display:inline-block}.floating-nav a{padding:.45rem .55rem}.floating-nav{gap:2px}.floating-nav button{min-height:38px}}
 @media (max-width:375px){.floating-nav a.nav-cta{display:none}.floating-nav.open a.nav-cta{display:inline-block}}

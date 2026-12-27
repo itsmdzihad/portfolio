@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { saveSite } from "@/actions/dashboard";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SectionPreview } from './SectionPreview';
 import { FieldLayout } from './FieldLayout';
 import { Input } from "@/components/ui/input";
@@ -299,7 +300,9 @@ export function PortfolioEditor({
   const [expanded,expand]=useState(0);
   const [picker,setPicker]=useState(false);
   const [preview,setPreview]=useState(false);
+  const [decision,setDecision]=useState<'discard'|'remove'|null>(null);
   useEffect(()=>{
+    setDecision(null);
     const next=section??draft.groups[0]?.id;
     if(next&&draft.groups.some(g=>g.id===next)&&next!==selected){
       select(next);search("");expand(0);setPicker(false);setPreview(false);
@@ -355,11 +358,10 @@ export function PortfolioEditor({
     update(editGroup(current, action));
   }
   function discard() {
-    if (confirm("Discard unsaved changes across all portfolio sections?")) {
-      setDraft(saved);
-      setError("");
-      notify("Changes discarded.");
-    }
+    setDecision(null);
+    setDraft(saved);
+    setError("");
+    notify("Changes discarded.");
   }
   async function save() {
     lock(true);
@@ -422,7 +424,7 @@ export function PortfolioEditor({
           <div className="focus-actions">
             <Button className="focus-mobile" variant="outline" onClick={()=>setPreview(!preview)}>{preview?'Edit':'Preview'}</Button>
             <span role="status" className="text-xs text-muted-foreground">{busy?'Saving…':dirty?`${changed.length} changed`:notice||'Saved'}</span>
-            {dirty&&<Button variant="ghost" disabled={busy} onClick={discard}>Discard</Button>}
+            {dirty&&<Button variant="ghost" disabled={busy} onClick={()=>setDecision('discard')}>Discard</Button>}
             <Button disabled={!dirty||busy} onClick={save} title="Publish all changes"><Save/>Save changes</Button>
           </div>
         </div>
@@ -468,14 +470,11 @@ export function PortfolioEditor({
                             type === "remove" ? "hover:text-destructive" : ""
                           }
                           onClick={(event) => {
-                            event.currentTarget.closest('details')?.removeAttribute('open');
-                            if (
-                              type !== "remove" ||
-                              confirm(
-                                `Remove item ${index + 1} from ${current.label}?`,
-                              )
-                            )
-                              change({ type, index });
+                            const menu=event.currentTarget.closest('details');
+                            menu?.querySelector('summary')?.focus({preventScroll:true});
+                            menu?.removeAttribute('open');
+                            if(type==='remove')setDecision('remove');
+                            else change({type,index});
                           }}
                         >
                           <Icon />{title}
@@ -489,6 +488,12 @@ export function PortfolioEditor({
           </fieldset>
           <SectionPreview site={draft} group={current} index={index}/>
       </div>
+      {decision==='discard'&&<ConfirmDialog kind="discard" title="Discard portfolio changes?"
+        description="All sections will return to their last saved version. Your unsaved edits will be lost."
+        cancelLabel="Keep editing" confirmLabel="Discard changes" onCancel={()=>setDecision(null)} onConfirm={discard}/>}
+      {decision==='remove'&&row&&<ConfirmDialog kind="delete" title="Remove item?"
+        description={`Remove “${rowName(row)}” from ${current.label}? This won’t change your public site until you save.`}
+        confirmLabel="Remove item" onCancel={()=>setDecision(null)} onConfirm={()=>{setDecision(null);change({type:'remove',index})}}/>}
     </>
   );
 }

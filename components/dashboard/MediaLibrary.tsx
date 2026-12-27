@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from 'react';
 import {Pencil,Search,Trash2,CloudUpload,Check,X,ExternalLink} from 'lucide-react';
-import {Dialog,DialogContent,DialogDescription,DialogHeader,DialogTitle,DialogFooter} from '@/components/ui/dialog';
+import {ConfirmDialog} from '@/components/ui/confirm-dialog';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {Card} from '@/components/ui/card';
@@ -71,14 +71,19 @@ export function MediaLibrary({files,onFiles,onSelect,kind,searchTarget}:Props){
  <input hidden type="file" ref={input} aria-label="Upload file" accept={kind==='video'?'video/mp4,video/webm':kind==='image'?'image/png,image/jpeg,image/webp':'image/png,image/jpeg,image/webp,video/mp4,video/webm'} onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';if(file)upload(file)}}/>
  <Button type="button" disabled={busy} onClick={()=>input.current?.click()}><CloudUpload/>{busy?'Working…':'Upload'}</Button></div>
  <p className="text-xs text-muted-foreground">{kind!=='video'&&'JPEG, PNG or WebP up to 8 MB. '}{kind!=='image'&&'MP4 or WebM up to 25 MB.'}</p>
- {error&&<p role="alert" className="text-destructive">{error}</p>}
+ {error&&!remove&&<p role="alert" className="text-destructive">{error}</p>}
  {!shown.length&&<div className="rounded-xl border border-dashed bg-white p-10 text-center text-muted-foreground">{query?'No matching files.':'No files here yet.'}</div>}
  <div className={`grid gap-4 sm:grid-cols-2 ${onSelect?'':'xl:grid-cols-3 2xl:grid-cols-4'}`}>
  {shown.map(file=>{const src=mediaUrl(file._id);return <Card key={file._id} className="gap-3 p-3 min-w-0">
- <div className="flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-muted">{file.kind==='image'?<img src={src} loading="lazy" alt={file.name} className="size-full object-contain"/>:<video src={src} controls preload="metadata" className="size-full"/>}</div>
+ <div className="flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-muted">{file.kind==='image'?<img src={src} loading="lazy" decoding="async" alt={file.name} className="size-full object-contain"/>:<video src={src} controls preload="none" className="size-full"/>}</div>
  {edit?._id===file._id?<div className="flex"><Input aria-label="File name" value={edit.name} maxLength={140} onChange={e=>setEdit({...edit,name:e.target.value})}/><Button type="button" variant="ghost" size="icon" aria-label="Save file name" disabled={busy||!edit.name.trim()} onClick={()=>act(()=>renameFile(file._id,edit.name),item=>{onFiles(files.map(f=>f._id===file._id?item:f));setEdit(null)})}><Check/></Button><Button type="button" variant="ghost" size="icon" aria-label="Cancel rename" onClick={()=>setEdit(null)}><X/></Button></div>:<div><p className="truncate font-medium" title={file.name}>{file.name}</p><p className="text-xs text-muted-foreground mt-1">{file.format.toUpperCase()} · {Math.ceil(file.bytes/1024).toLocaleString('en-US')} KB</p></div>}
- {onSelect?<Button type="button" disabled={busy} variant="outline" onClick={()=>onSelect(file)}>Use {file.kind}</Button>:<div className="flex items-center gap-1 border-t pt-2"><Button asChild variant="ghost" size="sm" className="mr-auto"><a target="_blank" rel="noreferrer" href={src}>View <ExternalLink/></a></Button><Button size="icon" variant="ghost" aria-label="Rename file" disabled={busy} onClick={()=>setEdit(file)}><Pencil/></Button><Button size="icon" variant="ghost" aria-label="Delete file" disabled={busy} onClick={()=>setRemove(file)}><Trash2/></Button></div>}
+ {onSelect?<Button type="button" disabled={busy} variant="outline" onClick={()=>onSelect(file)}>Use {file.kind}</Button>:<div className="flex items-center gap-1 border-t pt-2"><Button asChild variant="ghost" size="sm" className="mr-auto"><a target="_blank" rel="noreferrer" href={src}>View <ExternalLink/></a></Button><Button size="icon" variant="ghost" aria-label="Rename file" disabled={busy} onClick={()=>setEdit(file)}><Pencil/></Button><Button size="icon" variant="ghost" aria-label="Delete file" disabled={busy} onClick={()=>{setError('');setRemove(file)}}><Trash2/></Button></div>}
  </Card>})}</div>
- <Dialog open={!!remove} onOpenChange={open=>!open&&setRemove(null)}><DialogContent><DialogHeader><DialogTitle>Delete file?</DialogTitle><DialogDescription className="break-all">Remove {remove?.name} from Cloudinary? This cannot be undone.</DialogDescription></DialogHeader><DialogFooter><Button variant="outline" onClick={()=>setRemove(null)}>Cancel</Button><Button variant="destructive" disabled={busy} onClick={()=>{if(remove){setRemove(null);act(()=>deleteFile(remove._id),()=>onFiles(files.filter(f=>f._id!==remove._id)))}}}>Delete permanently</Button></DialogFooter></DialogContent></Dialog>
+ {remove&&<ConfirmDialog kind="delete" title="Delete file?" confirmLabel="Delete permanently"
+   description={`“${remove.name}” will be permanently deleted from Cloudinary. This can’t be undone.`}
+   error={error} busy={busy} onCancel={()=>{setRemove(null);setError('')}}
+   onConfirm={()=>act(()=>deleteFile(remove._id),()=>{
+     onFiles(files.filter(f=>f._id!==remove._id));setRemove(null);
+   })}/>}
  </div>
 }

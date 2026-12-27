@@ -2,13 +2,14 @@
 import {useEffect,useRef,useState} from 'react';
 import {ArrowUpRight,FileText,FolderGit2,Images,PanelTop,Plus,Search} from 'lucide-react';
 import {Dialog,DialogContent,DialogTitle,DialogTrigger} from '@/components/ui/dialog';
-import type {Entry,Kind,Project,Post} from '@/modules/content/content.validation';
+import type {Kind,Project} from '@/modules/content/content.validation';
+import type {WorkspacePost} from '@/modules/content/post-queries';
 import type {Asset} from '@/modules/media/media.model';
-import type {Site} from '@/modules/site/types';
+import type {SiteIndex} from '@/modules/site/types';
 
 export type StudioProps={
-  posts:Post[]; projects:Project[]; files:Asset[]; site?:Site;
-  start:(kind:Kind,entry?:Entry)=>void;
+  posts:WorkspacePost[]; projects:Project[]; files:Asset[]; site?:SiteIndex;
+  start:(kind:Kind,entry?:WorkspacePost|Project)=>void;
   jump:(group:string)=>void;
   browse:(key:'post'|'project'|'media',status?:string,file?:string)=>void;
 };
@@ -21,8 +22,9 @@ export function WorkspaceSearch({posts,projects,files,site,start,jump,browse}:St
   function toggle(next:boolean){setOpen(next);setQuery('');setActive(0)}
   useEffect(()=>{
     function shortcut(event:KeyboardEvent){
-      if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&!document.querySelector('[role=dialog]')){
-        event.preventDefault();toggle(true);
+      if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){
+        if(document.querySelector('[role=alertdialog]')){event.preventDefault();return;}
+        if(!document.querySelector('[role=dialog]')){event.preventDefault();toggle(true)}
       }
     }
     window.addEventListener('keydown',shortcut);

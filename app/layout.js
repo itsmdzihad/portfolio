@@ -1,3 +1,5 @@
+import './loading.css';
+
 export const metadata={title:'Md Kawsar Ahmed Zihad — Full Stack Engineer & Web Instructor'};
 
 const themeScript = `

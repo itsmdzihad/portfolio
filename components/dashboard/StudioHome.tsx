@@ -10,7 +10,7 @@ export function StudioHome({posts,projects,files,site,start,browse,jump}:StudioP
   const all=[...posts,...projects].sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
   const pending=all.filter(item=>!item.published);
   const items=(drafts?pending:all).slice(0,6);
-  const profile=site?.groups.find(g=>g.id==='hero')?.rows[0]?.fields;
+  const profile=site?.groups.find(g=>g.id==='hero')?.rows?.[0]?.fields;
   const shortcuts=[['jobs','Experience'],['cases','Featured work'],['credentials','Certificates'],['contact','Contact & socials']];
   const stats=[
     ['Posts',posts.length,FileText,()=>browse('post')],
@@ -35,9 +35,9 @@ export function StudioHome({posts,projects,files,site,start,browse,jump}:StudioP
           <div className="studio-switch">{['All','Drafts'].map((label,i)=><button key={label} aria-pressed={drafts===!!i} onClick={()=>setDrafts(!!i)}>{label}</button>)}</div>
         </div>
         {items.map(item=>{
-          const post='body' in item, Icon=post?FileText:FolderGit2;
+          const post='video' in item, Icon=post?FileText:FolderGit2;
           return <button className="studio-entry" key={item._id} onClick={()=>start(post?'post':'project',item)}>
-            {item.cover?<img src={item.cover} alt=""/>:<span className="studio-icon"><Icon size={18}/></span>}
+            {item.cover?<img src={item.cover} loading="lazy" decoding="async" alt=""/>:<span className="studio-icon"><Icon size={18}/></span>}
             <span className="min-w-0"><strong className="block truncate font-medium">{item.title}</strong><small className="text-muted-foreground">{post?'Post':'Project'} · {dateLabel(item.updatedAt)}</small></span>
             <span className={item.published?'studio-live':'studio-draft'}>{item.published?'Published':'Draft'}</span><ChevronRight size={15}/>
           </button>;
@@ -50,7 +50,7 @@ export function StudioHome({posts,projects,files,site,start,browse,jump}:StudioP
       </Card>
       {site&&<Card className="gap-0 p-0 min-w-0 overflow-hidden">
         <div className="studio-profile">
-          {profile?.[4]?.value?<img src={profile[4].value} alt=""/>:<PanelTop/>}
+          {profile?.[4]?.value?<img src={profile[4].value} loading="lazy" decoding="async" alt=""/>:<PanelTop/>}
           <div className="min-w-0"><h2 className="font-semibold tracking-tight break-words">{profile?.[0]?.value||'Portfolio'}</h2><p className="text-xs text-muted-foreground truncate">{profile?.[1]?.value}</p></div>
           <Button variant="outline" size="sm" onClick={()=>jump('hero')}>Edit profile</Button>
           <Button variant="ghost" size="sm" asChild><a href="/" target="_blank" rel="noreferrer">View site<ArrowUpRight/></a></Button>

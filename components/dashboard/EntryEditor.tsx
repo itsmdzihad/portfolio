@@ -8,7 +8,9 @@ import {Label} from '@/components/ui/label';
 import {Textarea} from '@/components/ui/textarea';
 import {saveEntry} from '@/actions/dashboard';
 import {mediaUrl,type Entry,type Kind,type PostInput,type ProjectInput} from '@/modules/content/content.validation';
-import {MediaLibrary,type LibraryProps} from './MediaLibrary';
+import type {LibraryProps} from './MediaLibrary';
+import {PanelSkeleton} from '@/components/Loading';
+const MediaLibrary=lazy(()=>import('./MediaLibrary').then(m=>({default:m.MediaLibrary})));
 const PostWriter=lazy(()=>import('./PostWriter'));
 
 type Props=LibraryProps & {entry?:Entry;kind:Kind;onSaved:(entry:Entry)=>void;onClose:()=>void};
@@ -41,7 +43,7 @@ export function EntryEditor({kind,entry,onSaved,onClose,...library}:Props){
  <fieldset disabled={busy} className="min-w-0 space-y-6"><div className="flex flex-wrap justify-between items-center gap-4"><div className="flex gap-3 items-center"><Button type="button" variant="outline" size="icon" aria-label="Back to list" onClick={()=>{if(!dirty||confirm('Discard unsaved changes?'))onClose()}}><ArrowLeft/></Button><h1 className="font-semibold text-2xl tracking-tight">{entry?'Edit':'New'} {kind}</h1></div>
  <div className="flex gap-2"><Button variant="outline" type="submit" value="draft">{entry?.published?'Move to drafts':'Save draft'}</Button><Button type="submit" value="publish"><Send/>{busy?'Saving…':entry?.published?'Save changes':'Publish'}</Button></div></div>
  {error&&<p role="alert" className="text-destructive">{error}</p>}
- {'body' in value?<Suspense fallback={<p role="status">Opening editor…</p>}>
+ {'body' in value?<Suspense fallback={<PanelSkeleton panel="editor"/>}>
    <PostWriter post={value} change={set} busy={busy} media={media} chooseImage={insert=>{insertImage.current=insert;pick('inline')}}/>
  </Suspense>:<div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px] items-start">
  <div className="bg-white border rounded-xl p-4 sm:p-6 min-w-0 space-y-5"><div className="space-y-2"><Label htmlFor="title">Title</Label><Input required id="title" className="h-12 md:text-xl font-semibold" value={value.title} maxLength={180} placeholder="Project name" onChange={e=>set({...value,title:e.target.value})}/></div>
@@ -49,8 +51,9 @@ export function EntryEditor({kind,entry,onSaved,onClose,...library}:Props){
  <aside className="space-y-5 bg-white border rounded-xl p-5 min-w-0">{media}<p className="pt-4 border-t text-muted-foreground text-xs leading-relaxed">Published projects appear under Selected GitHub Repositories. Drafts are private.</p></aside>
  </div>}
  </fieldset>
- <Dialog open={picker!==null} onOpenChange={open=>!open&&pick(null)}><DialogContent className="sm:max-w-2xl"><DialogHeader><DialogTitle>Media library</DialogTitle><DialogDescription>Select an existing file or upload one.</DialogDescription></DialogHeader><MediaLibrary {...library} kind={picker==='video'?'video':'image'} onSelect={file=>{
+ <Dialog open={picker!==null} onOpenChange={open=>!open&&pick(null)}><DialogContent className="sm:max-w-2xl"><DialogHeader><DialogTitle>Media library</DialogTitle><DialogDescription>Select an existing file or upload one.</DialogDescription></DialogHeader>
+ <Suspense fallback={<PanelSkeleton panel="media"/>}><MediaLibrary {...library} kind={picker==='video'?'video':'image'} onSelect={file=>{
  const src=mediaUrl(file._id);if(picker==='cover')set({...value,cover:src,alt:''});else if('body' in value){if(picker==='video')set({...value,video:src});else insertImage.current?.(src,file.name)}
  pick(null);
- }}/></DialogContent></Dialog></form>
+ }}/></Suspense></DialogContent></Dialog></form>
 }

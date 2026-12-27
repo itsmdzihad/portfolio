@@ -26,3 +26,26 @@ test('posts keep original publish dates and sort by them',async t=>{
  assert.equal(fresh.publishedAt,'');
  assert.deepEqual((await postService.list()).map(post=>post.title),['Updated today','Newer original','Older edited']);
 });
+
+test('home and feed queries limit published data, and only the active editor receives a full body',async t=>{
+ t.after(async()=>{if(mongoose.connection.name===process.env.DB_NAME)await mongoose.connection.dropDatabase();await disconnect()});
+ const {latestPosts,feedPage,feedSize,workspacePosts}=await import('../modules/content/post-queries');
+ const body='বাংলা 🚀'.repeat(500);
+ for(let i=0;i<feedSize;i++)await postService.create({title:`Article ${i}`,body,published:true,publishedAt:'2020-01-01T06:00:00+06:00'});
+ const live=await postService.create({title:'Newest article',body,published:true});
+ const draft=await postService.create({title:'Private post',body,published:false});
+ const latest=await latestPosts();
+ assert.equal(latest.length,3);
+ assert.deepEqual(Object.keys(latest[0]).sort(),['_id','title','video']);
+ assert.equal(latest[0]._id,live._id);
+ const first=await feedPage(1),second=await feedPage(2);
+ assert.equal(first.hasMore,true);assert.equal(second.hasMore,false);
+ assert.equal(first.posts.length,feedSize);assert.equal(second.posts.length,1);
+ assert.deepEqual([...first.posts,...second.posts].map(p=>p._id),(await postService.list()).map(p=>p._id));
+ assert.equal(Array.from(first.posts[0].body).length,851);
+ assert.equal((await postService.getPublished(live._id))?.body,body);
+ assert.ok((await workspacePosts()).every(p=>!('body' in p)));
+ const editing=await workspacePosts(draft._id);
+ assert.deepEqual(editing.find(p=>p._id===draft._id),draft);
+ assert.deepEqual(editing.filter(p=>'body' in p).map(p=>[p._id,p.body]),[[draft._id,body]]);
+});

@@ -25,7 +25,7 @@ export function imageSource(value:string){
 }
 // Only bind plain content and allowlisted attributes. JSX structure, styles,
 // event hooks and SVGs always come from trusted server components.
-function bind(section:Section,site:Site,collect:boolean,projects:Project[]=[]){
+function bind(section:Section,site:Site,collect:boolean,projects:Project[]=[],owner=false){
  let column=0;
  function register(id:string,label:string,rows:Row[],repeatable=false){
  if(!collect)return findGroup(site,id);
@@ -70,6 +70,9 @@ function bind(section:Section,site:Site,collect:boolean,projects:Project[]=[]){
  if(typeof p['data-copy']==='string')attrs['data-copy']=p['data-copy'].includes('@')?'email':field('Copy value',p['data-copy']);
  if(typeof p.placeholder==='string')attrs.placeholder=field('Placeholder',p.placeholder);
  if(typeof p.src==='string')attrs.src=imageSource(field('Image',p.src,'image'));
+ if(tag==='img'&&section!=='hero'){
+  attrs.loading='lazy';attrs.decoding='async';
+ }
  if(typeof p.alt==='string')attrs.alt=field('Alternative text',p.alt);
  if(typeof p['data-title']==='string'){
  attrs['data-title']=field('Viewer title',p['data-title']);
@@ -100,7 +103,8 @@ function bind(section:Section,site:Site,collect:boolean,projects:Project[]=[]){
  }
  const g=register(section,labels[section],[{template:0,fields:[]}]);
  if(section!=='footer'&&(g.hidden||g.rows[0]?.hidden))return null;
- return rowView(sections[section](projects),g.rows[0]);
+ const view=section==='navbar'?Navbar({owner}):sections[section](projects);
+ return rowView(view,g.rows[0]);
 }
 export function defaults():Site{
  const site:Site={version:0,groups:[]};
@@ -113,7 +117,7 @@ export function defaults():Site{
  for(const g of site.groups)g.templates=structuredClone(g.rows);
  return site;
 }
-export function renderSection(key:Section,site:Site,projects:Project[]=[]){return bind(key,site,false,projects)}
+export function renderSection(key:Section,site:Site,projects:Project[]=[],owner=false){return bind(key,site,false,projects,owner)}
 export function galleryData(site:Site){return Object.fromEntries(Object.keys(galleries).map((key,i)=>{
  const g=findGroup(site,key),settings=findGroup(site,'settings'),work=findGroup(site,'work');
  return [key,{title:settings.hidden||settings.rows[0]?.hidden?'Gallery':settings.rows[0].fields[i+2].value,images:g.hidden||work.hidden||work.rows[0]?.hidden?[]:g.rows.filter(row=>!row.hidden).map(({fields})=>({src:imageSource(fields[0].value),alt:fields[1].value}))}]

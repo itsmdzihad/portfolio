@@ -44,14 +44,23 @@ async function signUpload(input:unknown){
 }
 async function completeUpload(input:unknown){
  const done=completion.parse(input),publicId=`zihad-portfolio/${done.id}`;
+ await connectDB();
+ const existing=await Media.findById(done.id).lean();
+ if(existing){
+  if(existing.deleting||existing.kind!==done.kind||existing.publicId!==publicId)throw new ContentError('This file is no longer available.');
+  return dto(existing);
+ }
  let resource:{public_id?:string,format?:string,bytes?:number};
  try{resource=await cloud().api.resource(publicId,{type:'authenticated',resource_type:done.kind})}catch{throw new ContentError('Upload was not found in Cloudinary. Try again.')}
  const format=String(resource.format||''),bytes=Number(resource.bytes||0);
  const valid=resource.public_id===publicId&&bytes>0&&bytes<=maxBytes[done.kind]&&(done.kind==='image'?format==='webp':['mp4','webm'].includes(format));
  if(!valid){try{await destroyFile({kind:done.kind,publicId})}catch{}throw new ContentError('Cloudinary could not accept this file.')}
- await connectDB();
- try{return dto(await Media.create({_id:done.id,name:done.name,kind:done.kind,publicId,format,bytes}))}
- catch(error){try{await destroyFile({kind:done.kind,publicId})}catch{}throw error}
+ // Concurrent retries must never remove a file another request already registered.
+ const item=await Media.findOneAndUpdate({_id:done.id},
+  {$setOnInsert:{name:done.name,kind:done.kind,publicId,format,bytes,deleting:false}},
+  {upsert:true,returnDocument:'after',runValidators:true});
+ if(!item||item.deleting||item.kind!==done.kind||item.publicId!==publicId)throw new ContentError('This file is no longer available.');
+ return dto(item);
 }
 async function upload(file:File,id:string=randomUUID()){
  idSchema.parse(id);const {bytes,kind}=await prepareUpload(file);
@@ -60,7 +69,10 @@ async function upload(file:File,id:string=randomUUID()){
  const data={_id:id,name,kind,publicId:result.public_id,format:result.format,bytes:result.bytes};
  try{return dto(await Media.create(data))}catch(error){await destroyFile(data);throw error}
 }
-async function list(){await connectDB();return (await Media.find({deleting:false}).sort({createdAt:-1})).map(dto)}
+async function list(){
+ await connectDB();
+ return Media.find({deleting:false}).select('_id name kind format bytes').sort({createdAt:-1}).lean<Asset[]>();
+}
 async function inUse(id:string,publishedOnly:boolean){
  const filter={mediaIds:id,...(publishedOnly?{published:true}:{})};
  return Boolean(await PostModel.exists(filter)||await ProjectModel.exists(filter)||await SiteModel.exists(publishedOnly?{publicIds:id}:{mediaIds:id}));

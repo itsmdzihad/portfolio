@@ -17,10 +17,14 @@
 
   // Mobile floating pill toggle
   mobileNavBtn?.addEventListener("click", () => {
-    floatingNav?.classList.toggle("open");
+    const opened = floatingNav?.classList.toggle("open");
+    mobileNavBtn.setAttribute("aria-expanded", String(!!opened));
   });
   floatingNav?.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => floatingNav.classList.remove("open"));
+    link.addEventListener("click", () => {
+      floatingNav.classList.remove("open");
+      mobileNavBtn?.setAttribute("aria-expanded", "false");
+    });
   });
 
   // Navbar active section scrollspy

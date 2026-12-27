@@ -29,7 +29,7 @@
 .studio-subnav summary { display:flex; align-items:center; gap:5px; cursor:pointer; list-style:none; padding:6px 4px; color:var(--color-muted-foreground); font-size:11px; font-weight:550; letter-spacing:.055em; text-transform:uppercase; }
 .studio-subnav summary::-webkit-details-marker { display:none; }
 .studio-subnav summary:before { content:'▸'; font-size:10px; transition:transform .15s ease; }
-.studio-subnav[open] summary:before { transform:rotate(90deg); }
+.studio-subnav[open] > summary:before { transform:rotate(90deg); }
 .studio-subnav-group { margin-top:2px; }
 .studio-subnav-category { display:flex; align-items:center; gap:4px; cursor:pointer; list-style:none; padding:6px 4px 2px; color:var(--color-muted-foreground); font-size:10px; font-weight:550; letter-spacing:.05em; text-transform:uppercase; }
 .studio-subnav-category::-webkit-details-marker { display:none; }
@@ -54,4 +54,21 @@
  .studio-search kbd,.studio-search span,.studio-entry>svg {display:none}
  .studio-entry {padding:14px;gap:9px}
  .studio-entry small {display:block; white-space:nowrap; overflow:hidden;text-overflow:ellipsis}
+}
+
+/* Shared confirmations sit above the mobile sheet and the editor toolbar. */
+.studio-alert-overlay {position:fixed;inset:0;z-index:100;background:rgb(5 8 18 / 62%);backdrop-filter:blur(3px)}
+.studio-alert {position:fixed;z-index:101;top:50%;left:50%;transform:translate(-50%,-50%);width:min(440px,100% - 32px);max-height:calc(100dvh - 32px);overflow:auto;outline:none;color:var(--color-foreground);background:var(--color-card);border:1px solid var(--color-border);border-radius:16px;box-shadow:0 18px 60px #0004}
+.studio-alert-message {display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;padding:24px;overflow-wrap:anywhere}
+.studio-alert-icon {display:grid;place-items:center;width:38px;height:38px;border-radius:11px;color:var(--color-destructive);background:color-mix(in srgb,currentColor 12%,transparent)}
+.studio-alert[data-kind=signout] .studio-alert-icon {color:var(--color-primary)}
+.studio-alert h2 {font-size:18px;font-weight:600;letter-spacing:-.025em;line-height:1.35}
+.studio-alert p {margin-top:6px;font-size:14px;line-height:1.55;color:var(--color-muted-foreground)}
+.studio-alert p[role=alert] {color:var(--color-destructive)}
+.studio-alert-buttons {display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--color-border);background:color-mix(in srgb,var(--color-muted) 52%,transparent);padding:16px 24px}
+.studio-alert-buttons [data-variant=destructive] {background:var(--color-destructive)}
+.studio-alert-buttons [data-variant=destructive]:hover {filter:brightness(.92)}
+@media(max-width:480px){
+ .studio-alert-message {padding:20px;gap:12px}
+ .studio-alert-buttons {padding:14px 20px;flex-direction:column-reverse}
 }

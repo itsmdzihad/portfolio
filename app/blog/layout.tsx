@@ -1,5 +1,9 @@
 import '@fontsource-variable/plus-jakarta-sans';
 import '../story.css';
 import './blog.css';
+import {admin} from '@/lib/auth';
+import {BlogNav} from '@/components/blog/BlogNav';
 export const metadata={title:'Blog · Md Kawsar Ahmed Zihad'};
-export default function BlogLayout({children}:{children:React.ReactNode}){return <main className="blog-page"><nav><a href="/">← Portfolio</a><a href="/blog">Blog</a><a href="/dashboard">Dashboard ↗</a></nav>{children}</main>}
+export default async function BlogLayout({children}:{children:React.ReactNode}){
+ return <main className="blog-page"><BlogNav owner={await admin()}/>{children}</main>;
+}

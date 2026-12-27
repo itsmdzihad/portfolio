@@ -10,6 +10,7 @@
     "dev": "next dev",
     "test": "node --import tsx --test tests/*.test.ts *.test.mjs",
     "test:writer": "node tests/post-writer.browser.cjs",
+    "test:confirmations": "node tests/confirmations.browser.cjs",
     "typecheck": "tsc --noEmit",
     "import:legacy": "node --env-file=.env --import tsx scripts/import-legacy.ts",
     "import:linkedin": "node --env-file=.env --import tsx scripts/import-linkedin.ts"
