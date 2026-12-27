@@ -7,6 +7,7 @@ import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import {Textarea} from '@/components/ui/textarea';
 import {saveEntry} from '@/actions/dashboard';
+import {ConfirmDialog} from '@/components/ui/confirm-dialog';
 import {mediaUrl,type Entry,type Kind,type PostInput,type ProjectInput} from '@/modules/content/content.validation';
 import type {LibraryProps} from './MediaLibrary';
 import {PanelSkeleton} from '@/components/Loading';
@@ -25,6 +26,7 @@ function ProjectFields({value,change}:{value:ProjectInput,change:(p:ProjectInput
 export function EntryEditor({kind,entry,onSaved,onClose,...library}:Props){
  const [value,set]=useState<PostInput|ProjectInput>(()=>entry??{title:'',published:false,cover:'',alt:'',...(kind==='post'?{body:'',video:'',publishedAt:''}:{category:'fullstack' as const,links:[],stack:'',description:''})});
  const [error,setError]=useState('');const [busy,lock]=useState(false);
+ const [leave,setLeave]=useState(false);
  const [picker,pick]=useState<'cover'|'inline'|'video'|null>(null);
  const insertImage=useRef<((src:string,name:string)=>void)|null>(null);
  const initial=useRef(value);const dirty=initial.current!==value;
@@ -39,8 +41,9 @@ export function EntryEditor({kind,entry,onSaved,onClose,...library}:Props){
  <div className="flex gap-2"><Button type="button" variant="outline" className="flex-1" onClick={()=>pick('cover')}><ImagePlus/>{value.cover?'Change':'Choose image'}</Button>{value.cover&&<Button type="button" variant="ghost" size="icon" aria-label="Remove cover" onClick={()=>set({...value,cover:'',alt:''})}><X/></Button>}</div></div>
  {'body' in value&&<div className="space-y-3"><Label htmlFor="video">Video</Label>{value.video.startsWith('/api/media/')?<video controls preload="metadata" className="max-h-40" src={value.video}/>:<Input id="video" type="url" value={value.video} placeholder="Paste a video link" onChange={e=>set({...value,video:e.target.value})}/>}<div className="flex gap-1"><Button type="button" variant="outline" className="flex-1" onClick={()=>pick('video')}><Video/>Choose video</Button>{value.video&&<Button type="button" size="icon" variant="ghost" aria-label="Remove video" onClick={()=>set({...value,video:''})}><X/></Button>}</div></div>}
  </>;
- return <form onSubmit={e=>{e.preventDefault();submit((e.nativeEvent as SubmitEvent).submitter?.getAttribute('value')==='publish')}}>
- <fieldset disabled={busy} className="min-w-0 space-y-6"><div className="flex flex-wrap justify-between items-center gap-4"><div className="flex gap-3 items-center"><Button type="button" variant="outline" size="icon" aria-label="Back to list" onClick={()=>{if(!dirty||confirm('Discard unsaved changes?'))onClose()}}><ArrowLeft/></Button><h1 className="font-semibold text-2xl tracking-tight">{entry?'Edit':'New'} {kind}</h1></div>
+ return <>
+ <form onSubmit={e=>{e.preventDefault();submit((e.nativeEvent as SubmitEvent).submitter?.getAttribute('value')==='publish')}}>
+ <fieldset disabled={busy} className="min-w-0 space-y-6"><div className="flex flex-wrap justify-between items-center gap-4"><div className="flex gap-3 items-center"><Button type="button" variant="outline" size="icon" aria-label="Back to list" onClick={()=>{if(dirty)setLeave(true);else onClose()}}><ArrowLeft/></Button><h1 className="font-semibold text-2xl tracking-tight">{entry?'Edit':'New'} {kind}</h1></div>
  <div className="flex gap-2"><Button variant="outline" type="submit" value="draft">{entry?.published?'Move to drafts':'Save draft'}</Button><Button type="submit" value="publish"><Send/>{busy?'Saving…':entry?.published?'Save changes':'Publish'}</Button></div></div>
  {error&&<p role="alert" className="text-destructive">{error}</p>}
  {'body' in value?<Suspense fallback={<PanelSkeleton panel="editor"/>}>
@@ -56,4 +59,7 @@ export function EntryEditor({kind,entry,onSaved,onClose,...library}:Props){
  const src=mediaUrl(file._id);if(picker==='cover')set({...value,cover:src,alt:''});else if('body' in value){if(picker==='video')set({...value,video:src});else insertImage.current?.(src,file.name)}
  pick(null);
  }}/></Suspense></DialogContent></Dialog></form>
+ {leave&&<ConfirmDialog kind="discard" title="Discard unsaved changes?" description={`Your unsaved changes to this ${kind} will be lost.`}
+  cancelLabel="Keep editing" confirmLabel="Discard changes" onCancel={()=>setLeave(false)} onConfirm={()=>{setLeave(false);onClose();}}/>}
+ </>
 }

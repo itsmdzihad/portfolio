@@ -1,7 +1,7 @@
 import Script from 'next/script';
 import '@fontsource-variable/plus-jakarta-sans';
-import './design.css';
-import './motion.css';
+import '../design.css';
+import '../motion.css';
 import {publicSite} from '@/modules/site/site.service';
 import {findGroup,galleryData,renderSection} from '@/modules/site/templates';
 import {admin} from '@/lib/auth';

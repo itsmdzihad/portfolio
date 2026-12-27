@@ -1,12 +1,18 @@
-import {feedPage} from '@/modules/content/post-queries';
+import {feedPage,feedPageNumber} from '@/modules/content/post-queries';
+import {notFound} from 'next/navigation';
+import {Suspense} from 'react';
 import Link from 'next/link';
 import {FeedPost} from '@/components/blog/FeedPost';
+import {BlogSkeleton} from '@/components/Loading';
 import {publicSite} from '@/modules/site/site.service';
 import {findGroup} from '@/modules/site/templates';
 export const dynamic='force-dynamic';
 export default async function Blog({searchParams}:{searchParams:Promise<{page?:string|string[]}>}){
- const raw=(await searchParams).page;
- const page=typeof raw==='string'&&/^[1-9]\d{0,5}$/.test(raw)?Number(raw):1;
+ const page=feedPageNumber((await searchParams).page);
+ if(page===null)notFound();
+ return <Suspense fallback={<BlogSkeleton/>}><Feed page={page}/></Suspense>;
+}
+async function Feed({page}:{page:number}){
  const [{posts,hasMore},site]=await Promise.all([feedPage(page),publicSite()]);
  const settings=findGroup(site,'settings');
  return <>

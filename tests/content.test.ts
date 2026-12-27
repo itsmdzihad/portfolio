@@ -29,7 +29,16 @@ test('posts keep original publish dates and sort by them',async t=>{
 
 test('home and feed queries limit published data, and only the active editor receives a full body',async t=>{
  t.after(async()=>{if(mongoose.connection.name===process.env.DB_NAME)await mongoose.connection.dropDatabase();await disconnect()});
- const {latestPosts,feedPage,feedSize,workspacePosts}=await import('../modules/content/post-queries');
+ const {latestPosts,feedPage,feedPageNumber,feedSize,maxFeedPage,workspacePosts}=await import('../modules/content/post-queries');
+ assert.equal(feedPageNumber(undefined),1);
+ assert.equal(feedPageNumber('1'),1);
+ assert.equal(feedPageNumber('2'),2);
+ assert.equal(feedPageNumber('0'),1);
+ assert.equal(feedPageNumber('02'),1);
+ assert.equal(feedPageNumber('abc'),1);
+ assert.equal(feedPageNumber(String(maxFeedPage)),maxFeedPage);
+ assert.equal(feedPageNumber(String(maxFeedPage+1)),null);
+ assert.equal(feedPageNumber('999999'),null);
  const body='বাংলা 🚀'.repeat(500);
  for(let i=0;i<feedSize;i++)await postService.create({title:`Article ${i}`,body,published:true,publishedAt:'2020-01-01T06:00:00+06:00'});
  const live=await postService.create({title:'Newest article',body,published:true});

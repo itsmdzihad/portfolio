@@ -13,6 +13,7 @@ import {Card} from '@/components/ui/card';
 import {Separator} from '@/components/ui/separator';
 import {Tabs,TabsList,TabsTrigger} from '@/components/ui/tabs';
 import {Dialog,DialogContent,DialogDescription,DialogTitle,DialogHeader,DialogFooter} from '@/components/ui/dialog';
+import {ConfirmDialog} from '@/components/ui/confirm-dialog';
 import {Sheet,SheetContent,SheetTitle,SheetTrigger} from '@/components/ui/sheet';
 import {Table,TableBody,TableHead,TableHeader,TableCell,TableRow} from '@/components/ui/table';
 import {deleteEntry} from '@/actions/dashboard';
@@ -62,6 +63,7 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
  },[category,activePortfolio]);
  const [query,search]=useState(''),[filter,setFilter]=useState(initialFilter),[page,go]=useState(0);
  const [pending,remove]=useState<ListItem|null>(null);const [busy,lock]=useState(false);
+ const [confirmation,setConfirmation]=useState<{kind:'discard'|'signout',title:string,description:string,confirmLabel:string,action:()=>void}|null>(null);
  const [notice,notify]=useState(initialNotice);const [error,setError]=useState('');
  useEffect(()=>{
   if(section!=='portfolio')return;
@@ -79,10 +81,24 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
  const overview=section==='overview';const data=matches.slice(current*8,current*8+8);
  const title=navigation.find(([value])=>section===value)![1];
  const counts={post:posts.length,project:projects.length,media:files.length};
+ function askLeave(target:'editor'|'portfolio',action:()=>void){
+  setConfirmation({
+   kind:'discard',
+   title:target==='editor'?'Leave the editor?':'Leave portfolio?',
+   description:target==='editor'?'Your unsaved changes will be lost.':'Your unsaved portfolio changes will be lost.',
+   confirmLabel:target==='editor'?'Leave editor':'Leave portfolio',
+   action,
+  });
+ }
  function navClick(event:React.MouseEvent,next:Section){
   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-  if(editor&&!confirm('Leave the editor? Unsaved changes will be lost.')){event.preventDefault();return;}
-  if(section==='portfolio'&&next!=='portfolio'&&portfolioDirty&&!confirm('Leave portfolio? Unsaved changes will be lost.')){event.preventDefault();return;}
+  const proceed=()=>{
+   setMenu(false);
+   if(section===next&&!editor){notify('');setError('');setFilter('all');search('');go(0);}
+   navigate(dashboardPaths[next]);
+  };
+  if(editor){event.preventDefault();askLeave('editor',proceed);return;}
+  if(section==='portfolio'&&next!=='portfolio'&&portfolioDirty){event.preventDefault();askLeave('portfolio',proceed);return;}
   setMenu(false);
   if(section===next&&!editor){notify('');setError('');setFilter('all');search('');go(0);}
  }
@@ -100,29 +116,42 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
   window.location.assign(href);
  }
  function jump(id?:string){
-  if(editor&&!confirm('Leave the editor? Unsaved changes will be lost.'))return;
   const href=id?`/dashboard/portfolio/${encodeURIComponent(id)}`:'/dashboard/portfolio';
-  setMenu(false);
-  if(section!=='portfolio'){enterEditor(href);return;}
-  // Update the URL without unmounting a dirty portfolio form.
-  setPortfolioSection(id);
-  if(window.location.pathname!==href)window.history.pushState(null,'',href);
+  const proceed=()=>{
+   setMenu(false);
+   if(section!=='portfolio'){enterEditor(href);return;}
+   // Update the URL without unmounting a dirty portfolio form.
+   setPortfolioSection(id);
+   if(window.location.pathname!==href)window.history.pushState(null,'',href);
+  };
+  if(editor){askLeave('editor',proceed);return;}
+  proceed();
  }
  function open(next:Section,status='all',file=''){
-  if(editor&&!confirm('Leave the editor? Unsaved changes will be lost.'))return false;
-  if(section==='portfolio'&&next!=='portfolio'&&portfolioDirty&&!confirm('Leave portfolio? Unsaved changes will be lost.'))return false;
   const params=new URLSearchParams();
   if(next==='post'||next==='project'){if(status!=='all')params.set('status',status)}
   if(next==='media'){if(file)params.set('file',file)}
   const query=params.size?`?${params}`:'';
-  if(section===next&&!editor){search('');setFilter(status);go(0);}
-  navigate(dashboardPaths[next]+query);
+  const proceed=()=>{
+   if(section===next&&!editor){search('');setFilter(status);go(0);}
+   navigate(dashboardPaths[next]+query);
+  };
+  if(editor){askLeave('editor',proceed);return true;}
+  if(section==='portfolio'&&next!=='portfolio'&&portfolioDirty){askLeave('portfolio',proceed);return true;}
+  proceed();
   return true;
  }
  function start(kind:Kind,entry?:ListItem){
-  if(editor&&!confirm('Leave the editor? Unsaved changes will be lost.'))return;
-  if(section==='portfolio'&&portfolioDirty&&!confirm('Leave portfolio? Unsaved changes will be lost.'))return;
-  enterEditor(editorPath(kind,entry));
+  const href=editorPath(kind,entry);
+  const proceed=()=>{setMenu(false);enterEditor(href);};
+  if(editor){askLeave('editor',proceed);return;}
+  if(section==='portfolio'&&portfolioDirty){askLeave('portfolio',proceed);return;}
+  proceed();
+ }
+ function signOutNow(){void signOut({callbackUrl:'/dashboard'})}
+ function requestSignOut(){
+  if(!portfolioDirty){signOutNow();return;}
+  setConfirmation({kind:'signout',title:'Sign out?',description:'You have unsaved portfolio changes. Signing out will discard them.',confirmLabel:'Sign out',action:signOutNow});
  }
  const studio={posts,projects,files,site,start,jump,browse:open};
  function saved(item:Entry){
@@ -148,7 +177,7 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
  </details>}
  </div>)}</nav>
  <Separator className="my-5"/><Button asChild variant="ghost" className="justify-start gap-3 text-muted-foreground"><a target="_blank" href="/" rel="noreferrer"><Globe2/>View portfolio<ArrowUpRight className="ml-auto"/></a></Button><Button asChild variant="ghost" className="justify-start gap-3 text-muted-foreground"><a href="/blog" target="_blank" rel="noreferrer"><FileText/>View blog<ArrowUpRight className="ml-auto"/></a></Button>
- <div className="mt-auto pt-8"><Separator/><div className="pt-5 flex items-center gap-2"><img alt="" className="rounded-full size-9 bg-slate-100 object-cover" src="/assets/avatar-hero.png"/><div className="flex-1"><p className="font-medium">Md Zihad</p><p className="text-xs text-muted-foreground">Owner</p></div><Button aria-label="Sign out" title="Sign out" variant="ghost" size="icon" onClick={()=>{if(!portfolioDirty||confirm('Sign out and lose unsaved portfolio changes?'))void signOut({callbackUrl:'/dashboard'})}}><LogOut/></Button></div></div></div>;
+ <div className="mt-auto pt-8"><Separator/><div className="pt-5 flex items-center gap-2"><img alt="" className="rounded-full size-9 bg-slate-100 object-cover" src="/assets/avatar-hero.png"/><div className="flex-1"><p className="font-medium">Md Zihad</p><p className="text-xs text-muted-foreground">Owner</p></div><Button aria-label="Sign out" title="Sign out" variant="ghost" size="icon" onClick={requestSignOut}><LogOut/></Button></div></div></div>;
  return <div className="lg:grid lg:grid-cols-[235px_minmax(0,1fr)] min-h-dvh"><aside className="hidden lg:block border-r bg-card h-dvh sticky top-0 overflow-auto">{side}</aside>
  <div className="min-w-0"><header className="flex items-center gap-3 bg-card border-b px-4 sm:px-8 h-16 text-sm"><Sheet open={menu} onOpenChange={setMenu}><SheetTrigger asChild><Button className="lg:hidden" size="icon" variant="ghost" aria-label="Open navigation"><Menu/></Button></SheetTrigger><SheetContent side="left" aria-describedby={undefined} className="max-w-72"><SheetTitle className="sr-only">Navigation</SheetTitle>{side}</SheetContent></Sheet><span className="hidden sm:inline text-muted-foreground">Dashboard</span><ChevronRight className="hidden sm:block size-3 text-muted-foreground"/>{editor?`${editor.entry?'Edit':'New'} ${editor.kind}`:section==='portfolio'&&site?.groups.find(g=>g.id===activePortfolio)?.label||title}
  <WorkspaceSearch {...studio}/></header>
@@ -175,5 +204,7 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
  {!overview&&matches.length>0&&<div className="flex justify-between items-center px-4 py-3 text-xs text-muted-foreground border-t"><span>{current*8+1}–{current*8+data.length} of {matches.length}</span><div className="flex gap-2"><Button variant="outline" size="icon-sm" aria-label="Previous page" disabled={!current} onClick={()=>go(current-1)}><ChevronLeft/></Button><Button variant="outline" size="icon-sm" aria-label="Next page" disabled={(current+1)*8>=matches.length} onClick={()=>go(current+1)}><ChevronRight/></Button></div></div>}</Card>
  </>}
  </>}
- <Dialog open={!!pending} onOpenChange={v=>!v&&!busy&&remove(null)}><DialogContent><DialogHeader><DialogTitle>Delete {kind}?</DialogTitle><DialogDescription className="break-words">“{pending?.title}” will be permanently deleted. Media files stay in the library.</DialogDescription></DialogHeader>{error&&<p role="alert" className="text-destructive">{error}</p>}<DialogFooter><Button disabled={busy} variant="outline" onClick={()=>remove(null)}>Cancel</Button><Button disabled={busy} variant="destructive" onClick={confirmDelete}>Delete permanently</Button></DialogFooter></DialogContent></Dialog></main></div></div>
+ <Dialog open={!!pending} onOpenChange={v=>!v&&!busy&&remove(null)}><DialogContent><DialogHeader><DialogTitle>Delete {kind}?</DialogTitle><DialogDescription className="break-words">“{pending?.title}” will be permanently deleted. Media files stay in the library.</DialogDescription></DialogHeader>{error&&<p role="alert" className="text-destructive">{error}</p>}<DialogFooter><Button disabled={busy} variant="outline" onClick={()=>remove(null)}>Cancel</Button><Button disabled={busy} variant="destructive" onClick={confirmDelete}>Delete permanently</Button></DialogFooter></DialogContent></Dialog>
+ {confirmation&&<ConfirmDialog kind={confirmation.kind} title={confirmation.title} description={confirmation.description} confirmLabel={confirmation.confirmLabel}
+  onCancel={()=>setConfirmation(null)} onConfirm={()=>{const next=confirmation;setConfirmation(null);next.action();}}/>}</main></div></div>
 }

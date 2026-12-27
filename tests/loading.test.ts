@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
 import {createElement} from 'react';
 import {renderToStaticMarkup as render} from 'react-dom/server';
 import {defaults,findGroup,renderSection} from '@/modules/site/templates';
@@ -58,8 +59,14 @@ test('dashboard shows the relevant placeholder while the selected tool is loadin
  }
 });
 
+test('blog routes keep real 404 status instead of streaming a parent loading shell',()=>{
+ assert.equal(existsSync('app/loading.tsx'),false);
+ assert.equal(existsSync('app/blog/[id]/loading.tsx'),false);
+ assert.equal(existsSync('app/blog/(feed)/loading.tsx'),false);
+});
+
 test('route loading states announce progress without exposing links or private content',async()=>{
- for(const {default:Loading} of [await import('@/app/loading'),await import('@/app/blog/loading'),await import('@/app/blog/[id]/loading'),await import('@/app/dashboard/loading')]){
+ for(const {default:Loading} of [await import('@/app/(home)/loading'),await import('@/app/dashboard/loading')]){
   const html=render(createElement(Loading));
   assert.match(html,/role="status" aria-label="Loading /);
   assert.doesNotMatch(html,/href=|<img |<video /);

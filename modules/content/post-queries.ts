@@ -6,6 +6,12 @@ import type {Post} from './content.validation';
 export type FeedItem=Pick<Post,'_id'|'title'|'cover'|'alt'|'video'|'body'|'updatedAt'|'publishedAt'>;
 export type WorkspacePost=Omit<Post,'body'> & {body?:string};
 export const feedSize=6;
+export const maxFeedPage=999;
+export function feedPageNumber(raw:unknown){
+ if(typeof raw!=='string'||!/^[1-9]\d*$/.test(raw))return 1;
+ const page=Number(raw);
+ return Number.isSafeInteger(page)&&page<=maxFeedPage?page:null;
+}
 
 // Imported timestamps may include an offset. Compare instants, not the stored strings.
 const chronology:PipelineStage[]=[
@@ -22,6 +28,7 @@ export async function latestPosts(){
 }
 
 export async function feedPage(page:number){
+ if(!Number.isInteger(page)||page<1||page>maxFeedPage)throw new RangeError('Invalid blog page.');
  await connectDB();
  // One extra post detects another page; one extra character marks truncated previews.
  const posts=await PostModel.aggregate<FeedItem>([
