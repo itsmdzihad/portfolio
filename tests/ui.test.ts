@@ -7,6 +7,6 @@ test('the owner has a new post action, a project directory, a media library and 
  for(const text of ['New post','Projects','Media library','No posts'])assert(output.includes(text),text);
 });
 test('preview formats Markdown and renders uploaded video with playback controls',()=>{
- const output=renderToStaticMarkup(createElement(Story,{body:'**বাংলা**',video:'/api/media/test',cover:'',alt:''}));
+ const output=renderToStaticMarkup(createElement(Story,{body:'**বাংলা**',video:'/api/media/test',cover:'',alt:'',showVideo:true}));
  assert.match(output,/<strong>বাংলা/);assert.match(output,/<video[^>]*controls/);
 });

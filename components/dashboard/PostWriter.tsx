@@ -202,7 +202,7 @@ export default function PostWriter({post,change,busy,media,chooseImage}:Props){
       </div>
     </TabsContent>
     <TabsContent value="Preview" className="writer-panel"><div className="writer-reading">
-      <Story {...post}/>{!post.body&&!attachments&&<p>Start writing to preview your post.</p>}
+      <Story {...post} showVideo/>{!post.body&&!attachments&&<p>Start writing to preview your post.</p>}
     </div></TabsContent>
     <div className="writer-foot">
       <span>{words.toLocaleString('en-US')} {words===1?'word':'words'}{words>0&&` · ${Math.ceil(words/220)} min read`}</span>

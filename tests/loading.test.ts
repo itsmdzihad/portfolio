@@ -6,6 +6,8 @@ import {renderToStaticMarkup as render} from 'react-dom/server';
 import {defaults,findGroup,renderSection} from '@/modules/site/templates';
 import {FeedPost} from '@/components/blog/FeedPost';
 import {Story} from '@/components/blog/Story';
+import {PostVideo} from '@/components/blog/PostVideo';
+import {hasPostVideo,postVideoSrc} from '@/components/blog/video';
 import Dashboard from '@/components/dashboard/Dashboard';
 
 test('owner navigation stays separate from editable portfolio fields',async()=>{
@@ -15,7 +17,11 @@ test('owner navigation stays separate from editable portfolio fields',async()=>{
  for(const owner of [false,true]){
   for(const html of [render(renderSection('navbar',site,[],owner)),render(createElement(BlogNav,{owner}))]){
    assert.match(html,/href="\/blog"/);
-   if(html.includes('aria-label="Blog navigation"'))assert.ok(html.includes('← Back to all posts'));
+   if(html.includes('aria-label="Blog navigation"')){
+    assert.ok(html.includes('← Back to all posts'));
+    assert.ok(html.includes('aria-label="Back to portfolio"'));
+    assert.match(html,/class="nav-back-portfolio" href="\/"/);
+   }
    assert.equal((html.match(/href="\/dashboard"/g)??[]).length,owner?1:0);
    assert.equal(html.includes('Dashboard'),owner);
   }
@@ -30,7 +36,7 @@ test('portfolio and blog load visible images first and defer offscreen assets',(
  assert.ok(images.length>0);
  for(const image of images)assert.match(image,/loading="lazy"/);
  const media={body:'',alt:'cover',cover:'/cover.jpg',video:'/api/media/video'};
- const later=render(createElement(Story,media));
+ const later=render(createElement(Story,{...media,showVideo:true}));
  assert.match(later,/<img [^>]*loading="lazy"/);
  assert.match(later,/<video [^>]*preload="none"/);
  assert.match(render(createElement(Story,{...media,priority:true})),/<img [^>]*fetchPriority="high"/i);
@@ -60,34 +66,41 @@ test('dashboard shows the relevant placeholder while the selected tool is loadin
  }
 });
 
-test('feed covers open their post while LinkedIn stays a link and YouTube embeds',async()=>{
+test('post videos render in a side rail, never inside feed or article cards',async()=>{
  const linkedinUrl='https://www.linkedin.com/feed/update/urn:li:activity:7532755492272607232/';
  const post={_id:'post',title:'Video post',body:'Body',cover:'/api/media/cover',alt:'Cover',video:linkedinUrl,publishedAt:'',updatedAt:'2025-01-01T00:00:00Z'};
  const feed=render(await FeedPost({post}));
  assert.match(feed,/<a class="story-cover-link" href="\/blog\/post">/);
- assert.ok(feed.includes('Watch video on LinkedIn'));
  assert.ok(!feed.includes('<iframe'));
+ assert.ok(!feed.includes('story-video-link'));
  const detail=render(await FeedPost({post,detail:true}));
  assert.match(detail,/data-detail="true"/);
  assert.equal(detail.includes('story-cover-link'),false);
- const linkedin=render(createElement(Story,{body:'Body',cover:'',alt:'',video:linkedinUrl}));
- assert.ok(linkedin.includes('href="'+linkedinUrl+'"'));
- assert.ok(linkedin.includes('Watch video on LinkedIn'));
- assert.ok(!linkedin.includes('<iframe'));
- assert.ok(!linkedin.includes('linkedin.com/embed/'));
- const withOriginalLink=render(createElement(Story,{body:`[Watch the original video on LinkedIn ↗](${linkedinUrl})`,cover:'',alt:'',video:linkedinUrl}));
- assert.equal(withOriginalLink.includes('Watch video on LinkedIn'),false);
- assert.ok(!withOriginalLink.includes('<iframe'));
- for(const url of ['https://www.linkedin.com/embed/feed/update/urn:li:activity:7532755492272607232?compact=true','https://www.linkedin.com/posts/zihad_dcam-activity-7532755492272607232-abc']){
-  const html=render(createElement(Story,{body:'',cover:'',alt:'',video:url}));
-  assert.ok(html.includes('Watch video on LinkedIn'),url);
-  assert.ok(!html.includes('<iframe'),url);
- }
+ assert.ok(!detail.includes('<iframe'));
+ assert.ok(!detail.includes('story-video-link'));
+ const linkedin=render(createElement(PostVideo,{src:linkedinUrl,title:post.title}));
+ assert.match(linkedin,/class="post-video-rail"/);
+ assert.ok(linkedin.includes('src="https://www.linkedin.com/embed/feed/update/urn:li:activity:7532755492272607232"'));
+ assert.ok(linkedin.includes('Open on LinkedIn'));
+ const direct=render(createElement(PostVideo,{src:'https://www.linkedin.com/embed/feed/update/urn:li:activity:7532755492272607232?compact=true',title:post.title}));
+ assert.ok(direct.includes('?compact=true'));
+ const postLink=render(createElement(PostVideo,{src:'https://www.linkedin.com/posts/zihad_dcam-activity-7532755492272607232-abc',title:post.title}));
+ assert.ok(postLink.includes('src="https://www.linkedin.com/embed/feed/update/urn:li:activity:7532755492272607232"'));
  for(const [url,id] of [['https://youtu.be/dQw4w9WgXcQ','dQw4w9WgXcQ'],['https://www.youtube.com/watch?v=dQw4w9WgXcQ','dQw4w9WgXcQ'],['https://www.youtube.com/shorts/dQw4w9WgXcQ','dQw4w9WgXcQ'],['https://www.youtube.com/live/dQw4w9WgXcQ','dQw4w9WgXcQ']]){
-  const html=render(createElement(Story,{body:'',cover:'',alt:'',video:url}));
+  const html=render(createElement(PostVideo,{src:url,title:post.title}));
+  assert.match(html,/class="post-video-rail"/);
   assert.ok(html.includes(`src="https://www.youtube-nocookie.com/embed/${id}"`),url);
-  assert.match(html,/<iframe [^>]*title="YouTube video"/);
+  assert.match(html,/<iframe [^>]*title="YouTube video — Video post"/);
  }
+ const file=render(createElement(PostVideo,{src:'/api/media/video',title:post.title}));
+ assert.match(file,/<video [^>]*controls[^>]*preload="metadata"/);
+ assert.equal(postVideoSrc('', 'Watch the video: [youtu.be/OaCcV0nsEO0](https://youtu.be/OaCcV0nsEO0).'),'https://youtu.be/OaCcV0nsEO0');
+ assert.equal(postVideoSrc(linkedinUrl, 'Body with https://youtu.be/dQw4w9WgXcQ'),linkedinUrl);
+ assert.equal(postVideoSrc('', 'No video here'),'');
+ assert.equal(hasPostVideo(linkedinUrl),true);
+ assert.equal(hasPostVideo('https://youtu.be/dQw4w9WgXcQ'),true);
+ assert.equal(hasPostVideo('/api/media/video'),true);
+ assert.equal(hasPostVideo('https://example.com/page'),false);
 });
 
 test('blog routes keep real 404 status instead of streaming a parent loading shell',()=>{
