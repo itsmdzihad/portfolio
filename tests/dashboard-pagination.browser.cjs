@@ -9,7 +9,13 @@ async function bundle(){
     import Dashboard from './components/dashboard/Dashboard';
     import {Toaster} from './components/ui/toaster';
     const root=createRoot(document.getElementById('test'));
-    const posts=Array.from({length:20},(_,i)=>({_id:'p'+(i+1),title:'Post '+(i+1),body:'Body '+(i+1),published:true,cover:'',alt:'',video:'',youtubeVideo:'',linkedinVideo:'',updatedAt:'2026-01-'+String(20-i).padStart(2,'0')+'T00:00:00.000Z',publishedAt:'2026-01-01T00:00:00.000Z',version:0,createdAt:'2026-01-01T00:00:00.000Z'}));
+    const posts=Array.from({length:20},(_,i)=>{
+      const id='p'+(i+1);
+      return {_id:id,title:'Post '+(i+1),body:'Body '+(i+1),published:true,cover:'',alt:'',video:'',
+        youtubeVideo:id==='p10'?'https://youtu.be/dQw4w9WgXcQ':'',
+        linkedinVideo:id==='p10'?'https://www.linkedin.com/feed/update/urn:li:activity:7532755492272607232/':'',
+        updatedAt:'2026-01-'+String(20-i).padStart(2,'0')+'T00:00:00.000Z',publishedAt:'2026-01-01T00:00:00.000Z',version:0,createdAt:'2026-01-01T00:00:00.000Z'};
+    });
     function filtered(items,status,query){
       const term=query.trim().toLowerCase();
       return items.filter(item=>(!term||item.title.toLowerCase().includes(term))&&(status==='all'||(status==='published')===item.published));
@@ -38,8 +44,9 @@ async function bundle(){
       const fileQuery=params.get('file')||'';
       const mediaData=section==='media'?mediaPage({page:params.get('page')||1,query:fileQuery}):{items:[],total:0,page:1,pageSize:12,hasMore:false};
       const editing=child&&child!=='new'?posts.find(p=>p._id===child):undefined;
+      const initialMode=kind==='post'&&params.get('mode')==='preview'?'preview':'live';
       root.render(<><Dashboard key={location.pathname+location.search} initialSection={section}
-        initialEditor={kind&&child?{kind,entry:editing}:undefined}
+        initialEditor={kind&&child?{kind,entry:editing,initialMode}:undefined}
         initialPosts={kind==='post'&&!child?data.items:[]} initialProjects={[]} initialFiles={section==='media'?mediaData.items:[]} initialSite={{version:1,groups:[]}}
         initialFilter={status} initialQuery={query} initialMediaFile={fileQuery} initialPage={section==='media'?mediaData.page-1:data.page-1} initialPostsTotal={data.total} initialMediaTotal={mediaData.total}
         initialCounts={{posts:posts.length,projects:0,media:media.length,drafts:0}}
@@ -125,9 +132,43 @@ async function bundle(){
     assert.equal(new URL(page.url()).search,'?page=2');
     console.log('pagination loader and URL sync OK');
 
+    await page.goto(base+'/dashboard/posts?page=2');
+    await page.getByText('9–16 of 20').waitFor();
+    await page.getByText('Post 10',{exact:true}).click();
+    await page.getByRole('heading',{name:'Edit post'}).waitFor();
+    assert.ok(page.url().endsWith('/dashboard/posts/p10?mode=preview'));
+    assert.equal(await page.getByRole('tab',{name:'Preview'}).getAttribute('aria-selected'),'true');
+    await page.locator('.writer-post-preview .blog-card').waitFor();
+    const railCards=page.locator('.writer-post-preview .post-video-card');
+    await railCards.nth(1).waitFor();
+    assert.equal(await railCards.count(),2);
+    assert.match(await railCards.nth(0).locator('iframe').getAttribute('src'),/youtube-nocookie\.com\/embed\/dQw4w9WgXcQ/);
+    assert.match(await railCards.nth(1).locator('iframe').getAttribute('src'),/linkedin\.com\/embed\/feed\/update\/urn:li:activity:7532755492272607232/);
+    assert.equal(await page.locator('.writer-post-preview .blog-card iframe, .writer-post-preview .blog-card video').count(),0);
+    await page.getByRole('button',{name:'Back to list'}).click();
+    await page.getByText('9–16 of 20').waitFor();
+    assert.equal(new URL(page.url()).search,'?page=2');
+    assert.deepEqual((await rows())[0],'Post 9');
+    console.log('post title opens preview with video rail and back restores page 2 OK');
+
+    await page.goto(base+'/dashboard/posts?page=2');
+    await page.getByText('9–16 of 20').waitFor();
+    await page.locator('tbody tr').filter({hasText:'Post 11'}).locator('td').nth(1).click();
+    await page.getByRole('heading',{name:'Edit post'}).waitFor();
+    assert.ok(page.url().endsWith('/dashboard/posts/p11?mode=preview'));
+    assert.equal(await page.getByRole('tab',{name:'Preview'}).getAttribute('aria-selected'),'true');
+    await page.getByRole('button',{name:'Back to list'}).click();
+    await page.getByText('9–16 of 20').waitFor();
+    assert.equal(new URL(page.url()).search,'?page=2');
+    console.log('post row click opens preview and back restores page 2 OK');
+
+    await page.goto(base+'/dashboard/posts?page=2');
+    await page.getByText('9–16 of 20').waitFor();
     await page.getByLabel('Edit Post 10').click();
     await page.getByRole('heading',{name:'Edit post'}).waitFor();
     assert.ok(page.url().endsWith('/dashboard/posts/p10'));
+    assert.equal(new URL(page.url()).search,'');
+    assert.equal(await page.getByRole('tab',{name:'Live'}).getAttribute('aria-selected'),'true');
     await page.getByRole('button',{name:'Back to list'}).click();
     await page.getByText('9–16 of 20').waitFor();
     assert.equal(new URL(page.url()).search,'?page=2');

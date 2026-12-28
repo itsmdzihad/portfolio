@@ -1,6 +1,7 @@
 import {notFound} from 'next/navigation';
 import {admin,ready} from '@/lib/auth';
 import {siteService} from '@/modules/site/site.service';
+import {author} from '@/modules/site/templates';
 import {DashboardRoute,type DashboardSection} from '@/components/dashboard/Dashboard';
 import {Login} from '@/components/dashboard/Login';
 import {postService,projectService} from '@/modules/content/content.service';
@@ -11,7 +12,7 @@ import type {Asset} from '@/modules/media/media.model';
 import {mediaService} from '@/modules/media/media.service';
 import {normalizePageNumber,normalizeQuery,normalizeStatus} from '@/lib/pagination';
 export const dynamic='force-dynamic';
-type Query={error?:string,status?:string,file?:string,q?:string,saved?:string,page?:string};
+type Query={error?:string,status?:string,file?:string,q?:string,saved?:string,page?:string,mode?:string};
 type Content={
  initialPosts:WorkspacePost[]; initialProjects:Project[]; initialFiles:Asset[];
  initialDraftPosts?:WorkspacePost[]; initialDraftProjects?:Project[];
@@ -86,10 +87,12 @@ export default async function DashboardPage({params,searchParams}:{params:Promis
   id,label,hidden,rows:section==='overview'&&id==='hero'?rows:undefined,
  }))};
  const initialNotice=query.saved==='published'?'Published changes saved.':query.saved==='draft'?'Draft saved.':'';
+ const initialMode=editor?.kind==='post'&&query.mode==='preview'?'preview' as const:undefined;
+ const profile=author(site);
  const counts={posts:postCounts.total,projects:projectCounts.total,media:mediaCount,drafts:postCounts.drafts+projectCounts.drafts};
- return <DashboardRoute key={JSON.stringify([slug,content.initialFilter,content.initialQuery,content.initialMediaFile,initialNotice,content.initialPage])}
-  initialPosts={content.initialPosts} initialProjects={content.initialProjects} initialFiles={content.initialFiles} initialSite={initialSite}
-  initialSection={section} initialPortfolioSection={portfolioSection} initialEditor={editor&&{kind:editor.kind,entry:content.entry}}
+ return <DashboardRoute key={JSON.stringify([slug,content.initialFilter,content.initialQuery,content.initialMediaFile,initialNotice,content.initialPage,initialMode])}
+  initialPosts={content.initialPosts} initialProjects={content.initialProjects} initialFiles={content.initialFiles} initialSite={initialSite} initialProfile={profile}
+  initialSection={section} initialPortfolioSection={portfolioSection} initialEditor={editor&&{kind:editor.kind,entry:content.entry,initialMode}}
   initialFilter={content.initialFilter} initialQuery={content.initialQuery} initialMediaFile={content.initialMediaFile} initialNotice={initialNotice}
   initialPage={content.initialPage} initialPostsTotal={content.initialPostsTotal} initialProjectsTotal={content.initialProjectsTotal} initialMediaTotal={content.initialMediaTotal}
   initialCounts={counts} initialDraftPosts={content.initialDraftPosts} initialDraftProjects={content.initialDraftProjects}/>;

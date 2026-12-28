@@ -14,7 +14,7 @@ export type StudioProps={
   posts:WorkspacePost[]; projects:Project[]; files?:Asset[]; site?:SiteIndex;
   postsTotal?:number; projectsTotal?:number; mediaTotal?:number; draftsTotal?:number;
   draftPosts?:WorkspacePost[]; draftProjects?:Project[];
-  start:(kind:Kind,entry?:WorkspacePost|Project)=>void;
+  start:(kind:Kind,entry?:WorkspacePost|Project,mode?:'live'|'preview')=>void;
   jump:(group:string)=>void;
   browse:(key:'post'|'project'|'media',status?:string,file?:string)=>void;
 };

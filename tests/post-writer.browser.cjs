@@ -11,7 +11,8 @@ async function bundle() {
     import {createRoot} from 'react-dom/client';
     import {EntryEditor} from './components/dashboard/EntryEditor';
     const root=createRoot(document.getElementById('test'));
-    window.openPost=(body)=>root.render(<EntryEditor key={++window.count} kind="post"
+    const profile={name:'Md Kawsar Ahmed Zihad',role:'Full Stack Engineer & Web Instructor',image:'/assets/avatar-hero.png'};
+    window.openPost=(body,options={})=>root.render(<EntryEditor key={++window.count} kind="post" initialMode={options.initialMode} profile={profile}
       entry={body?{title:'Test article',body,alt:'',cover:'',video:'',youtubeVideo:'',linkedinVideo:'',published:false,publishedAt:''}:undefined}
       files={[{kind:'image',_id:'877e6cef-2c21-41c3-ac61-552f10f34531',format:'png',name:'Example',bytes:1024}]}
       onFiles={()=>{}} onClose={()=>{}} onSaved={()=>{}}/>);
@@ -114,7 +115,9 @@ async function check(browser,script,width){
   assert.equal(await live.locator('blockquote').innerText(),'Keep writing.');
   assert(!((await live.innerText()).includes('**')));
   await shot('live');
-  await mode('Preview').click();await p.locator('.story:visible strong').filter({hasText:'bold'}).waitFor();
+  await mode('Preview').click();await p.locator('.writer-post-preview .blog-card .story strong').filter({hasText:'bold'}).waitFor();
+  await p.locator('.writer-post-preview .blog-card h1').filter({hasText:'Test article'}).waitFor();
+  assert.ok(await p.locator('.writer-post-preview .blog-card').innerText().then(text=>text.includes('Md Kawsar Ahmed Zihad')));
   await mode('Live').click();await live.click();await p.keyboard.press('Control+End');
   await button('Image').click();await button('Use image').click();await live.getByRole('img',{name:'Example'}).waitFor();
   await button('Save draft').click();await p.waitForFunction(()=>Boolean(window.submitted));
@@ -134,10 +137,27 @@ async function check(browser,script,width){
   await p.getByLabel('LinkedIn video',{exact:true}).fill('<iframe src="https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7532755398269943808?compact=1" height="399" width="504" frameborder="0" allowfullscreen="" title="Embedded post"></iframe>');
   assert.equal(await p.getByLabel('LinkedIn video',{exact:true}).inputValue(),'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7532755398269943808?compact=1');
   await button('Cover & video').click();
+  await mode('Preview').click();
+  const rail=p.locator('.writer-post-preview .post-video-rail');
+  await rail.waitFor();
+  const cards=rail.locator('.post-video-card');
+  assert.equal(await cards.count(),2);
+  assert.match(await cards.nth(0).locator('iframe').getAttribute('src'),/youtube-nocookie\.com\/embed\/dQw4w9WgXcQ/);
+  assert.match(await cards.nth(1).locator('iframe').getAttribute('src'),/linkedin\.com\/embed\/feed\/update\/urn:li:ugcPost:7532755398269943808\?compact=1/);
+  assert.equal(await p.locator('.writer-post-preview .blog-card iframe, .writer-post-preview .blog-card video').count(),0);
+  assert.ok(await rail.evaluate(el=>el.closest('.blog-card')===null),'video rail must sit outside the article card');
+  const cardBox=await p.locator('.writer-post-preview .blog-card').boundingBox();
+  const railBox=await rail.boundingBox();
+  if(width>=1120)assert.ok(railBox.x>=cardBox.x+cardBox.width,`video rail should sit beside the card at ${width}`);
+  else assert.ok(railBox.y>=cardBox.y+cardBox.height,`video rail should stack below the card at ${width}`);
+  await shot('preview-videos');
   await mode('Markdown').click();assert.match(await raw.inputValue(),/\*\*Tiptap\*\*/);
   await p.evaluate(()=>window.submitted=null);await button('Publish').click();await p.waitForFunction(()=>Boolean(window.submitted));
   assert.deepEqual(await p.evaluate(()=>[window.submitted.title,window.submitted.published,window.submitted.youtubeVideo,window.submitted.linkedinVideo]),['My post',true,'https://youtu.be/dQw4w9WgXcQ','https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7532755398269943808?compact=1']);
   assert.equal(await p.evaluate(()=>window.submitted.video),'');
+  await p.evaluate(()=>window.openPost('Preview mode body.',{initialMode:'preview'}));
+  assert.equal(await mode('Preview').getAttribute('aria-selected'),'true');
+  await p.locator('.writer-post-preview .blog-card h1').filter({hasText:'Test article'}).waitFor();
   assert.deepEqual(errors,[]);console.log(width,'Markdown paste, split view, preview, media, draft payload and light theme OK');
   await p.close();
 }

@@ -1,18 +1,15 @@
 import {notFound} from 'next/navigation';
 import {postService} from '@/modules/content/content.service';
-import {FeedPost} from '@/components/blog/FeedPost';
+import {publicSite} from '@/modules/site/site.service';
+import {author} from '@/modules/site/templates';
+import {PostDetail} from '@/components/blog/PostDetail';
 import {BackToPosts} from '@/components/blog/BackToPosts';
-import {PostVideo} from '@/components/blog/PostVideo';
-import {postVideoSources} from '@/components/blog/video';
 export const dynamic='force-dynamic';
 export default async function PostPage({params}:{params:Promise<{id:string}>}){
  const post=await postService.getPublished((await params).id);
  if(!post)notFound();
- const videos=postVideoSources(post);
- const hasVideo=videos.length>0;
- return <div className={hasVideo?'blog-detail blog-detail--video':'blog-detail'}>
-  <FeedPost detail post={post}/>
-  {hasVideo&&<PostVideo sources={videos} title={post.title}/>}
+ const profile=author(await publicSite());
+ return <PostDetail post={post} profile={profile} priority>
   <BackToPosts className="return-link"/>
- </div>;
+ </PostDetail>;
 }

@@ -28,6 +28,7 @@ import {StudioHome} from './StudioHome';
 import {WorkspaceSearch} from './WorkspaceSearch';
 import {dateLabel} from './desk';
 import {postHasVideo} from '@/components/blog/video';
+import type {AuthorProfile} from '@/components/blog/PostArticle';
 const PortfolioEditor=lazy(()=>import('./PortfolioEditor').then(m=>({default:m.PortfolioEditor})));
 const EntryEditor=lazy(()=>import('./EntryEditor').then(m=>({default:m.EntryEditor})));
 const MediaLibrary=lazy(()=>import('./MediaLibrary').then(m=>({default:m.MediaLibrary})));
@@ -41,7 +42,7 @@ export const dashboardPaths:Record<DashboardSection,string>={
 };
 type WorkspaceCounts={posts:number;projects:number;media:number;drafts:number};
 type ListItem=WorkspacePost|Project;
-const editorPath=(kind:Kind,entry?:ListItem)=>`${dashboardPaths[kind]}/${entry?encodeURIComponent(entry._id):'new'}`;
+const editorPath=(kind:Kind,entry?:ListItem,mode?:'live'|'preview')=>`${dashboardPaths[kind]}/${entry?encodeURIComponent(entry._id):'new'}${kind==='post'&&mode==='preview'?'?mode=preview':''}`;
 const navigation=[['overview','Overview',LayoutDashboard],['portfolio','Portfolio',Globe2],['post','Posts',FileText],['project','Projects',FolderGit2],['media','Media library',Images]] as const;
 type Section=DashboardSection;
 type Props={
@@ -51,7 +52,8 @@ type Props={
  initialSite?:Site|SiteIndex;
  initialSection?:DashboardSection;
  initialPortfolioSection?:string;
- initialEditor?:{kind:Kind;entry?:Entry};
+ initialEditor?:{kind:Kind;entry?:Entry;initialMode?:'live'|'preview'};
+ initialProfile?:AuthorProfile|null;
  initialFilter?:string;
  initialQuery?:string;
  initialMediaFile?:string;
@@ -73,7 +75,7 @@ function ListSkeleton({label}:{label:string}){
   {Array.from({length:5},(_,i)=><div key={i} className="studio-list-loading-row studio-skeleton" aria-hidden="true"><span/><span/><span/><span/><span/></div>)}
  </div>;
 }
-export default function Dashboard({initialPosts,initialProjects,initialFiles,initialSite,initialSection:section='overview',initialPortfolioSection,initialEditor:editor,initialFilter='all',initialQuery='',initialMediaFile='',initialNotice='',initialPage=0,initialPostsTotal,initialProjectsTotal,initialMediaTotal,initialCounts,initialDraftPosts,initialDraftProjects,navigate=href=>window.location.assign(href)}:Props & {navigate?:(href:string)=>void}){
+export default function Dashboard({initialPosts,initialProjects,initialFiles,initialSite,initialSection:section='overview',initialPortfolioSection,initialEditor:editor,initialProfile,initialFilter='all',initialQuery='',initialMediaFile='',initialNotice='',initialPage=0,initialPostsTotal,initialProjectsTotal,initialMediaTotal,initialCounts,initialDraftPosts,initialDraftProjects,navigate=href=>window.location.assign(href)}:Props & {navigate?:(href:string)=>void}){
  const [portfolioDirty,setPortfolioDirty]=useState(false);
  const [editorEntry,setEditorEntry]=useState<Entry|undefined>(editor?.entry);
  const [site,setSite]=useState(initialSite);
@@ -253,8 +255,8 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
   try{href=sessionStorage.getItem(`zihad-dashboard-list:${kind}`)||href}catch{}
   return href;
  }
- function start(kind:Kind,entry?:ListItem){
-  const href=editorPath(kind,entry);
+ function start(kind:Kind,entry?:ListItem,mode:'live'|'preview'='live'){
+  const href=editorPath(kind,entry,mode);
   const proceed=()=>{
    setMenu(false);
    try{
@@ -329,7 +331,7 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
  {section==='portfolio'?initialSite&&'version' in initialSite&&<Suspense fallback={<PanelSkeleton panel="portfolio"/>}>
   <PortfolioEditor initialSite={initialSite} section={portfolioSection} onSectionChange={jump} onSaved={setSite} onDirty={setPortfolioDirty}/>
  </Suspense>:editor?<Suspense fallback={<PanelSkeleton panel="editor"/>}>
-  <EntryEditor key={editor.entry?._id??editor.kind} {...editor} onSaved={saved} onClose={()=>navigate(returnUrl(editor.kind))}/>
+  <EntryEditor key={editor.entry?._id??editor.kind} {...editor} profile={initialProfile} onSaved={saved} onClose={()=>navigate(returnUrl(editor.kind))}/>
  </Suspense>:overview?<StudioHome {...studio}/>:<>
  <div className="flex flex-wrap justify-between items-center gap-4"><div><h1 className="font-semibold text-3xl tracking-tight">{title}</h1><p className="text-muted-foreground mt-1">{section==='media'?'Upload and reuse your images and videos.':section==='post'?'Write and manage your blog.':'Manage the project directory on your portfolio.'}</p></div>{section!=='media'&&<Button onClick={()=>start(kind)}><Plus/>New {kind}</Button>}</div>
  {section==='media'?<Suspense fallback={<PanelSkeleton panel="media"/>}>
@@ -344,11 +346,11 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
  <TableBody>{data.map(item=>{
  const preview='video' in item?`/blog/${item._id}`:`/#project-${item._id}`;
  const Icon='video' in item?(postHasVideo(item)?Video:FileText):FolderGit2;
- return <TableRow key={item._id}><TableCell><button className="flex w-full items-center gap-3 text-left" onClick={()=>start(kind,item)}>
+ return <TableRow key={item._id} className={kind==='post'?'cursor-pointer':undefined} onClick={kind==='post'?(event=>{if((event.target as Element|null)?.closest('button,a,input,select,textarea,label'))return;start(kind,item,'preview')}):undefined}><TableCell><button className="flex w-full items-center gap-3 text-left" onClick={()=>start(kind,item,kind==='post'?'preview':'live')}>
  {item.cover?<img src={item.cover} loading="lazy" decoding="async" className="rounded-md size-10 object-cover hidden sm:block" alt=""/>:<span className="hidden sm:grid bg-muted rounded-md size-10 place-items-center text-muted-foreground shrink-0"><Icon size={18}/></span>}
  <div className="min-w-0"><p className="font-medium truncate">{item.title}</p><p className="mt-0.5 truncate text-xs text-muted-foreground"><span className="md:hidden">{item.published?'Published':'Draft'} · </span>{'stack'in item?item.stack:postHasVideo(item)?'Video':'Article'}</p></div></button></TableCell>
  <TableCell className="hidden md:table-cell"><Badge variant="secondary" className={item.published?'bg-emerald-50 text-emerald-800':'bg-amber-50 text-amber-900'}>{item.published?'Published':'Draft'}</Badge></TableCell><TableCell className="hidden sm:table-cell text-muted-foreground">{dateLabel(item.updatedAt)}</TableCell>
- <TableCell><div className="flex justify-end">{item.published&&<Button asChild size="icon-sm" variant="ghost"><a target="_blank" rel="noreferrer" href={preview} title="View" aria-label={'View '+item.title}><ArrowUpRight/></a></Button>}<Button variant="ghost" size="icon-sm" title="Edit" aria-label={'Edit '+item.title} onClick={()=>start(kind,item)}><Pencil/></Button><Button size="icon-sm" variant="ghost" className="hover:text-destructive" title="Delete" aria-label={'Delete '+item.title} onClick={()=>{setError('');remove(item)}}><Trash2/></Button></div></TableCell></TableRow>})}</TableBody></Table>}
+ <TableCell><div className="flex justify-end">{item.published&&<Button asChild size="icon-sm" variant="ghost"><a target="_blank" rel="noreferrer" href={preview} title="View" aria-label={'View '+item.title}><ArrowUpRight/></a></Button>}<Button variant="ghost" size="icon-sm" title="Edit" aria-label={'Edit '+item.title} onClick={()=>start(kind,item,'live')}><Pencil/></Button><Button size="icon-sm" variant="ghost" className="hover:text-destructive" title="Delete" aria-label={'Delete '+item.title} onClick={()=>{setError('');remove(item)}}><Trash2/></Button></div></TableCell></TableRow>})}</TableBody></Table>}
  {total>0&&!listError&&<div className="studio-pager"><span>{page*WORKSPACE_PAGE_SIZE+1}–{page*WORKSPACE_PAGE_SIZE+data.length} of {total}{listLoading&&<span className="studio-loading-status ml-2 inline-flex"><Spinner size={12}/>Loading…</span>}</span><div className="studio-pager-buttons"><Button variant="outline" size="icon-sm" aria-label="Previous page" disabled={listLoading||page===0} onClick={()=>{setListError('');go(Math.max(0,page-1))}}><ChevronLeft/></Button><Button variant="outline" size="icon-sm" aria-label="Next page" disabled={listLoading||(page+1)*WORKSPACE_PAGE_SIZE>=total} onClick={()=>{setListError('');go(page+1)}}><ChevronRight/></Button></div></div>}
  </Card>
  </>}

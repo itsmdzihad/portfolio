@@ -7,6 +7,7 @@ import {defaults,findGroup,renderSection} from '@/modules/site/templates';
 import {FeedPost} from '@/components/blog/FeedPost';
 import {Story} from '@/components/blog/Story';
 import {PostVideo} from '@/components/blog/PostVideo';
+import {PostDetail} from '@/components/blog/PostDetail';
 import {cleanVideoInput,hasPostVideo,isLinkedInUrl,linkedinEmbedUrl,normalizeVideoFields,postHasVideo,postVideoSources,postVideoSrc,youtubeId} from '@/components/blog/video';
 import Dashboard from '@/components/dashboard/Dashboard';
 
@@ -132,6 +133,21 @@ test('post videos render in a side rail, never inside feed or article cards',asy
  assert.equal(youtubeId('https://youtu.be/t2_Q2BRzeEE?si=uZYrh6-0oL6hTpaO'),'t2_Q2BRzeEE');
  assert.equal(youtubeId('https://www.youtube.com/watch?v=t2_Q2BRzeEE&list=PLGjplNEQ1it8-0CmoljS5yeV-GlKSUEt0'),'t2_Q2BRzeEE');
  assert.equal(youtubeId('<iframe src="https://www.youtube.com/embed/t2_Q2BRzeEE"></iframe>'),'t2_Q2BRzeEE');
+});
+
+test('post detail renders the article card beside a YouTube and LinkedIn video rail',()=>{
+ const post={_id:'post-detail',title:'Video post',body:'**Body**',cover:'/api/media/cover',alt:'Cover',video:'',youtubeVideo:'https://youtu.be/dQw4w9WgXcQ',linkedinVideo:'https://www.linkedin.com/feed/update/urn:li:activity:7532755492272607232/',publishedAt:'2026-01-01T00:00:00.000Z',updatedAt:'2026-01-02T00:00:00.000Z'};
+ const html=render(createElement(PostDetail,{post,profile:{name:'Md Kawsar Ahmed Zihad',role:'Full Stack Engineer & Web Instructor',image:'/assets/avatar-hero.png'}}));
+ assert.match(html,/class="blog-detail blog-detail--video"/);
+ assert.ok(html.includes('Md Kawsar Ahmed Zihad'));
+ const article=html.slice(html.indexOf('<article'),html.indexOf('</article>')+10);
+ assert.ok(!article.includes('<iframe'));
+ assert.ok(!article.includes('post-video-card'));
+ const rail=html.slice(html.indexOf('<aside'));
+ assert.match(rail,/youtube-nocookie\.com\/embed\/dQw4w9WgXcQ/);
+ assert.match(rail,/linkedin\.com\/embed\/feed\/update\/urn:li:activity:7532755492272607232/);
+ assert.ok(rail.includes('YouTube video — Video post'));
+ assert.ok(rail.includes('LinkedIn video — Video post'));
 });
 
 test('blog routes keep real 404 status instead of streaming a parent loading shell',()=>{

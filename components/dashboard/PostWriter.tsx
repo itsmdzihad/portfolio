@@ -9,19 +9,24 @@ import {Textarea} from '@/components/ui/textarea';
 import {Tabs,TabsContent,TabsList,TabsTrigger} from '@/components/ui/tabs';
 import {Dialog,DialogContent,DialogTitle} from '@/components/ui/dialog';
 import {Story} from '@/components/blog/Story';
+import {PostDetail} from '@/components/blog/PostDetail';
+import type {AuthorProfile} from '@/components/blog/PostArticle';
 import {postHasVideo} from '@/components/blog/video';
-import type {PostInput} from '@/modules/content/content.validation';
+import type {Post,PostInput} from '@/modules/content/content.validation';
 import {fromDateTimeLocal,toDateTimeLocal} from './datetime';
 import {parseBody,pasteMarkdown,serializeBody,sourceFormat,writerExtensions,type Format} from './writer';
 
 const modes=[['Live',PencilLine],['Markdown',FileCode2],['Preview',Eye]] as const;
 type Mode=typeof modes[number][0];
+type WriterPost=PostInput & Partial<Pick<Post,'_id'|'version'|'createdAt'|'updatedAt'>>;
 type Props={
-  post:PostInput;
+  post:WriterPost;
   change:(value:PostInput)=>void;
   busy:boolean;
   media:ReactNode;
   chooseImage:(insert:(src:string,name:string)=>void)=>void;
+  initialMode?:'live'|'preview';
+  profile?:AuthorProfile|null;
 };
 const extensions=[...writerExtensions,Placeholder.configure({placeholder:'Start writing, or paste Markdown…'})];
 const editorProps={
@@ -61,9 +66,9 @@ function initialContent(text:string){
   try{return parseBody(text)}catch{return null}
 }
 
-export default function PostWriter({post,change,busy,media,chooseImage}:Props){
+export default function PostWriter({post,change,busy,media,chooseImage,initialMode='live',profile=null}:Props){
   const [initial]=useState(()=>initialContent(post.body));
-  const [mode,setMode]=useState<Mode>(initial?'Live':'Markdown');
+  const [mode,setMode]=useState<Mode>(()=>initialMode==='preview'?'Preview':initial?'Live':'Markdown');
   const [warning,warn]=useState(!initial);
   const [showMedia,show]=useState(false);
   const [link,setLink]=useState<string|null>(null);
@@ -161,6 +166,7 @@ export default function PostWriter({post,change,busy,media,chooseImage}:Props){
   }
   const words=(live&&editor?editor.getText():post.body).trim().split(/\s+/).filter(Boolean).length;
   const attachments=Number(!!post.cover)+Number(postHasVideo(post));
+  const hasPreview=Boolean(post.title.trim()||post.body.trim()||post.cover||postHasVideo(post));
   return <Tabs className="writer" value={mode} onValueChange={next=>switchMode(next as Mode)} activationMode="manual" onKeyDown={e=>{
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&mode!=='Preview'&&link===null){e.stopPropagation();e.preventDefault();openLink()}
   }}>
@@ -202,8 +208,8 @@ export default function PostWriter({post,change,busy,media,chooseImage}:Props){
         </div></section>
       </div>
     </TabsContent>
-    <TabsContent value="Preview" className="writer-panel"><div className="writer-reading">
-      <Story {...post} showVideo/>{!post.body&&!attachments&&<p>Start writing to preview your post.</p>}
+    <TabsContent value="Preview" className="writer-panel"><div className="writer-reading writer-post-preview">
+      {hasPreview?<PostDetail post={post} profile={profile}/>:<p>Start writing to preview your post.</p>}
     </div></TabsContent>
     <div className="writer-foot">
       <span>{words.toLocaleString('en-US')} {words===1?'word':'words'}{words>0&&` · ${Math.ceil(words/220)} min read`}</span>

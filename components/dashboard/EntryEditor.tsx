@@ -10,13 +10,14 @@ import {saveEntry} from '@/actions/dashboard';
 import {ConfirmDialog} from '@/components/ui/confirm-dialog';
 import {mediaUrl,type Entry,type Kind,type PostInput,type ProjectInput} from '@/modules/content/content.validation';
 import {cleanVideoInput,normalizeVideoFields} from '@/components/blog/video';
+import type {AuthorProfile} from '@/components/blog/PostArticle';
 import type {LibraryProps} from './MediaLibrary';
 import {PanelSkeleton} from '@/components/Loading';
 import {Spinner} from '@/components/ui/spinner';
 const MediaLibrary=lazy(()=>import('./MediaLibrary').then(m=>({default:m.MediaLibrary})));
 const PostWriter=lazy(()=>import('./PostWriter'));
 
-type Props=LibraryProps & {entry?:Entry;kind:Kind;onSaved:(entry:Entry)=>void;onClose:()=>void};
+type Props=LibraryProps & {entry?:Entry;kind:Kind;onSaved:(entry:Entry)=>void;onClose:()=>void;initialMode?:'live'|'preview';profile?:AuthorProfile|null};
 const emptyPost:PostInput={title:'',published:false,cover:'',alt:'',body:'',video:'',youtubeVideo:'',linkedinVideo:'',publishedAt:''};
 const emptyProject:ProjectInput={title:'',published:false,cover:'',alt:'',category:'fullstack',links:[],stack:'',description:''};
 function initialValue(kind:Kind,entry?:Entry):PostInput|ProjectInput{
@@ -32,7 +33,7 @@ function ProjectFields({value,change}:{value:ProjectInput,change:(p:ProjectInput
  {links.map((link,i)=><div className="flex flex-wrap items-center gap-2" key={i}><Input className="w-28" aria-label={`Link ${i+1} label`} maxLength={50} required placeholder="Source code" value={link.label} onChange={e=>change({...value,links:links.map((l,n)=>n===i?{...l,label:e.target.value}:l)})}/><Input className="min-w-28 flex-1" type="url" required aria-label={`Link ${i+1} URL`} placeholder="https://…" value={link.url} onChange={e=>change({...value,links:links.map((l,n)=>n===i?{...l,url:e.target.value}:l)})}/><Button type="button" variant="ghost" size="icon" aria-label="Remove link" onClick={()=>change({...value,links:links.filter((_,n)=>n!==i)})}><X/></Button></div>)}
  <Button type="button" variant="outline" disabled={links.length>=8} onClick={()=>change({...value,links:[...links,{label:'',url:''}]})}><Plus/>Add link</Button></div>
 }
-export function EntryEditor({kind,entry,onSaved,onClose,...library}:Props){
+export function EntryEditor({kind,entry,onSaved,onClose,initialMode='live',profile=null,...library}:Props){
  const [baseline,setBaseline]=useState<PostInput|ProjectInput>(()=>initialValue(kind,entry));
  const [value,set]=useState<PostInput|ProjectInput>(baseline);
  const [current,setCurrent]=useState<Entry|undefined>(entry);
@@ -72,7 +73,7 @@ export function EntryEditor({kind,entry,onSaved,onClose,...library}:Props){
  <div className="flex gap-2"><Button variant="outline" type="submit" value="draft">{current?.published?'Move to drafts':'Save draft'}</Button><Button type="submit" value="publish" aria-busy={busy||undefined}>{busy?<Spinner size={15}/>:<Send/>}{busy?'Saving…':current?.published?'Save changes':'Publish'}</Button></div></div>
  {error&&<p role="alert" className="text-destructive">{error}</p>}
  {'body' in value?<Suspense fallback={<PanelSkeleton panel="editor"/>}>
-   <PostWriter post={value} change={set} busy={busy} media={media} chooseImage={insert=>{insertImage.current=insert;pick('inline')}}/>
+   <PostWriter post={value} change={set} busy={busy} media={media} initialMode={initialMode} profile={profile} chooseImage={insert=>{insertImage.current=insert;pick('inline')}}/>
  </Suspense>:<div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px] items-start">
  <div className="bg-white border rounded-xl p-4 sm:p-6 min-w-0 space-y-5"><div className="space-y-2"><Label htmlFor="title">Title</Label><Input required id="title" className="h-12 md:text-xl font-semibold" value={value.title} maxLength={180} placeholder="Project name" onChange={e=>set({...value,title:e.target.value})}/></div>
  <ProjectFields value={value} change={set}/></div>

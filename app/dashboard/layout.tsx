@@ -1,4 +1,4 @@
-import '@fontsource-variable/geist';import './dashboard.css';import '../story.css';
+import '@fontsource-variable/geist';import './dashboard.css';import '../story.css';import '../post-detail.css';
 import './workspace.css';
 import './portfolio-editor.css';
 import './writer.css';
