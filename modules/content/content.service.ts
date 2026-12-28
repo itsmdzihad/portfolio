@@ -5,6 +5,7 @@ import {PostModel,ProjectModel,type Stored} from './content.model';
 import {contentValidation,idSchema,revision,references,type PostInput,type ProjectInput,type RecordInfo} from './content.validation';
 import { Media } from '@/modules/media/media.model';
 import {ContentError} from '@/lib/errors';
+import {normalizeVideoLink} from './video-links';
 import {escapeRegex} from '@/lib/search';
 import {clampPage,normalizePageNumber,normalizePageSize,normalizeQuery,normalizeStatus,WORKSPACE_PAGE_SIZE,type PageResult} from '@/lib/pagination';
 async function validatedMedia(data:PostInput|ProjectInput){
@@ -21,6 +22,18 @@ async function validatedMedia(data:PostInput|ProjectInput){
 function serialize<T>(doc:Stored<T>):T & RecordInfo{
  const {createdAt,updatedAt,mediaIds,...data}=doc;
  return {...data,createdAt:createdAt.toISOString(),updatedAt:updatedAt.toISOString()} as T & RecordInfo;
+}
+async function prepareVideoPayload(payload:unknown){
+ if(typeof payload!=='object'||payload===null||Array.isArray(payload))return payload;
+ const source=payload as Record<string,unknown>;
+ const next={...source};
+ let changed=false;
+ for(const key of ['video','youtubeVideo','linkedinVideo'] as const){
+  if(typeof source[key]!=='string')continue;
+  const value=await normalizeVideoLink(key,source[key] as string);
+  if(value!==source[key]){next[key]=value;changed=true}
+ }
+ return changed?next:payload;
 }
 function service<T extends PostInput|ProjectInput>(model:Model<Stored<T>>,validator:ZodType<T>){
  const list=async(includeDrafts=false)=>{
@@ -62,12 +75,13 @@ function service<T extends PostInput|ProjectInput>(model:Model<Stored<T>>,valida
  return {total,drafts};
  };
  const create=async(payload:unknown)=>{
- const data=validator.parse(payload);await connectDB();
+ const data=validator.parse(await prepareVideoPayload(payload));await connectDB();
  const doc=await new model({...data,mediaIds:await validatedMedia(data)}).save();
  return serialize<T>(doc.toObject());
  };
  const update=async(payload:unknown)=>{
- const where=revision.parse(payload),data=validator.parse(payload);await connectDB();
+ const prepared=await prepareVideoPayload(payload);
+ const where=revision.parse(prepared),data=validator.parse(prepared);await connectDB();
  const doc=await model.findOneAndUpdate(where,{$set:{...data,mediaIds:await validatedMedia(data)},$inc:{version:1}},{returnDocument:'after',runValidators:true});
  if(!doc)throw new ContentError('This item changed. Refresh before editing again.');
  return serialize<T>(doc.toObject());

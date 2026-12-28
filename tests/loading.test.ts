@@ -7,7 +7,7 @@ import {defaults,findGroup,renderSection} from '@/modules/site/templates';
 import {FeedPost} from '@/components/blog/FeedPost';
 import {Story} from '@/components/blog/Story';
 import {PostVideo} from '@/components/blog/PostVideo';
-import {hasPostVideo,normalizeVideoFields,postHasVideo,postVideoSources,postVideoSrc} from '@/components/blog/video';
+import {cleanVideoInput,hasPostVideo,isLinkedInUrl,linkedinEmbedUrl,normalizeVideoFields,postHasVideo,postVideoSources,postVideoSrc,youtubeId} from '@/components/blog/video';
 import Dashboard from '@/components/dashboard/Dashboard';
 
 test('owner navigation stays separate from editable portfolio fields',async()=>{
@@ -86,6 +86,10 @@ test('post videos render in a side rail, never inside feed or article cards',asy
  assert.ok(direct.includes('?compact=true'));
  const postLink=render(createElement(PostVideo,{sources:['https://www.linkedin.com/posts/zihad_dcam-activity-7532755492272607232-abc'],title:post.title}));
  assert.ok(postLink.includes('src="https://www.linkedin.com/embed/feed/update/urn:li:activity:7532755492272607232"'));
+ const ugcShare=render(createElement(PostVideo,{sources:['https://www.linkedin.com/posts/itsmdzihad_why-i-built-dcam-a-better-way-to-share-your-ugcPost-7532755398269943808-LgZn/?utm_source=share'],title:post.title}));
+ assert.ok(ugcShare.includes('src="https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7532755398269943808"'));
+ const ugcIframe=render(createElement(PostVideo,{sources:['<iframe src="https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7532755398269943808?compact=1" height="399" width="504" frameborder="0" allowfullscreen=""></iframe>'],title:post.title}));
+ assert.ok(ugcIframe.includes('src="https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7532755398269943808?compact=1"'));
  for(const [url,id] of [['https://youtu.be/dQw4w9WgXcQ','dQw4w9WgXcQ'],['https://www.youtube.com/watch?v=dQw4w9WgXcQ','dQw4w9WgXcQ'],['https://www.youtube.com/shorts/dQw4w9WgXcQ','dQw4w9WgXcQ'],['https://www.youtube.com/live/dQw4w9WgXcQ','dQw4w9WgXcQ']]){
   const html=render(createElement(PostVideo,{sources:[url],title:post.title}));
   assert.match(html,/class="post-video-rail"/);
@@ -114,6 +118,20 @@ test('post videos render in a side rail, never inside feed or article cards',asy
  assert.equal(postHasVideo({video:'',youtubeVideo:'',linkedinVideo:''}),false);
  assert.deepEqual(normalizeVideoFields({video:linkedinUrl,youtubeVideo:youtubeUrl,linkedinVideo:''}),{video:'',youtubeVideo:youtubeUrl,linkedinVideo:linkedinUrl});
  assert.deepEqual(normalizeVideoFields({video:youtubeUrl,youtubeVideo:'',linkedinVideo:linkedinUrl}),{video:'',youtubeVideo:youtubeUrl,linkedinVideo:linkedinUrl});
+ const embed='https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7532755398269943808?compact=1';
+ const iframe=`<iframe src="${embed}" height="399" width="504" frameborder="0" allowfullscreen="" title="Embedded post"></iframe>`;
+ assert.equal(cleanVideoInput(iframe),embed);
+ assert.equal(linkedinEmbedUrl(iframe),embed);
+ assert.equal(cleanVideoInput(`&lt;iframe src=&quot;${embed}&amp;foo=1&quot;&gt;&lt;/iframe&gt;`),`${embed}&foo=1`);
+ assert.equal(linkedinEmbedUrl('https://www.linkedin.com/posts/itsmdzihad_why-i-built-dcam-a-better-way-to-share-your-ugcPost-7532755398269943808-LgZn/?utm_source=share&utm_medium=member_desktop'),'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7532755398269943808');
+ assert.equal(linkedinEmbedUrl('https://www.linkedin.com/posts/zihad_dcam-activity-7532755492272607232-abc'),'https://www.linkedin.com/embed/feed/update/urn:li:activity:7532755492272607232');
+ assert.equal(linkedinEmbedUrl('https://lnkd.in/p/gRP_Uuu3'),null);
+ assert.equal(isLinkedInUrl('https://lnkd.in/p/gRP_Uuu3'),true);
+ assert.equal(hasPostVideo('https://lnkd.in/p/gRP_Uuu3'),true);
+ assert.deepEqual(postVideoSources({linkedinVideo:iframe}),[embed]);
+ assert.equal(youtubeId('https://youtu.be/t2_Q2BRzeEE?si=uZYrh6-0oL6hTpaO'),'t2_Q2BRzeEE');
+ assert.equal(youtubeId('https://www.youtube.com/watch?v=t2_Q2BRzeEE&list=PLGjplNEQ1it8-0CmoljS5yeV-GlKSUEt0'),'t2_Q2BRzeEE');
+ assert.equal(youtubeId('<iframe src="https://www.youtube.com/embed/t2_Q2BRzeEE"></iframe>'),'t2_Q2BRzeEE');
 });
 
 test('blog routes keep real 404 status instead of streaming a parent loading shell',()=>{

@@ -131,11 +131,12 @@ async function check(browser,script,width){
   await live.locator('a[href="https://example.org"]').waitFor();
   await button('Cover & video').click();
   await p.getByLabel('YouTube video',{exact:true}).fill('https://youtu.be/dQw4w9WgXcQ');
-  await p.getByLabel('LinkedIn video',{exact:true}).fill('https://www.linkedin.com/feed/update/urn:li:activity:7532755492272607232/');
+  await p.getByLabel('LinkedIn video',{exact:true}).fill('<iframe src="https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7532755398269943808?compact=1" height="399" width="504" frameborder="0" allowfullscreen="" title="Embedded post"></iframe>');
+  assert.equal(await p.getByLabel('LinkedIn video',{exact:true}).inputValue(),'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7532755398269943808?compact=1');
   await button('Cover & video').click();
   await mode('Markdown').click();assert.match(await raw.inputValue(),/\*\*Tiptap\*\*/);
   await p.evaluate(()=>window.submitted=null);await button('Publish').click();await p.waitForFunction(()=>Boolean(window.submitted));
-  assert.deepEqual(await p.evaluate(()=>[window.submitted.title,window.submitted.published,window.submitted.youtubeVideo,window.submitted.linkedinVideo]),['My post',true,'https://youtu.be/dQw4w9WgXcQ','https://www.linkedin.com/feed/update/urn:li:activity:7532755492272607232/']);
+  assert.deepEqual(await p.evaluate(()=>[window.submitted.title,window.submitted.published,window.submitted.youtubeVideo,window.submitted.linkedinVideo]),['My post',true,'https://youtu.be/dQw4w9WgXcQ','https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7532755398269943808?compact=1']);
   assert.equal(await p.evaluate(()=>window.submitted.video),'');
   assert.deepEqual(errors,[]);console.log(width,'Markdown paste, split view, preview, media, draft payload and light theme OK');
   await p.close();

@@ -9,7 +9,7 @@ import {Textarea} from '@/components/ui/textarea';
 import {saveEntry} from '@/actions/dashboard';
 import {ConfirmDialog} from '@/components/ui/confirm-dialog';
 import {mediaUrl,type Entry,type Kind,type PostInput,type ProjectInput} from '@/modules/content/content.validation';
-import {normalizeVideoFields} from '@/components/blog/video';
+import {cleanVideoInput,normalizeVideoFields} from '@/components/blog/video';
 import type {LibraryProps} from './MediaLibrary';
 import {PanelSkeleton} from '@/components/Loading';
 import {Spinner} from '@/components/ui/spinner';
@@ -57,9 +57,9 @@ export function EntryEditor({kind,entry,onSaved,onClose,...library}:Props){
  <div className="space-y-3"><p className="font-medium">Cover image</p>{value.cover&&<><img className="rounded-md w-full max-h-40 object-contain bg-muted" src={value.cover} alt={value.alt}/><Input aria-label="Cover description" placeholder="Describe this image" value={value.alt} maxLength={240} onChange={e=>set({...value,alt:e.target.value})}/></>}
  <div className="flex gap-2"><Button type="button" variant="outline" className="flex-1" onClick={()=>pick('cover')}><ImagePlus/>{value.cover?'Change':'Choose image'}</Button>{value.cover&&<Button type="button" variant="ghost" size="icon" aria-label="Remove cover" onClick={()=>set({...value,cover:'',alt:''})}><X/></Button>}</div></div>
  {'body' in value&&<div className="space-y-3">
-  <div><p className="font-medium">Videos</p><p className="text-xs text-muted-foreground">Shown beside the post. If both links are set, YouTube appears first and LinkedIn below.</p></div>
-  <div className="space-y-2"><Label htmlFor="youtubeVideo">YouTube video</Label><div className="flex gap-1"><Input id="youtubeVideo" type="url" value={value.youtubeVideo} placeholder="https://youtu.be/…" onChange={e=>set({...value,youtubeVideo:e.target.value})}/>{value.youtubeVideo&&<Button type="button" size="icon" variant="ghost" aria-label="Remove YouTube video" onClick={()=>set({...value,youtubeVideo:''})}><X/></Button>}</div></div>
-  <div className="space-y-2"><Label htmlFor="linkedinVideo">LinkedIn video</Label><div className="flex gap-1"><Input id="linkedinVideo" type="url" value={value.linkedinVideo} placeholder="https://www.linkedin.com/feed/update/…" onChange={e=>set({...value,linkedinVideo:e.target.value})}/>{value.linkedinVideo&&<Button type="button" size="icon" variant="ghost" aria-label="Remove LinkedIn video" onClick={()=>set({...value,linkedinVideo:''})}><X/></Button>}</div></div>
+  <div><p className="font-medium">Videos</p><p className="text-xs text-muted-foreground">Shown beside the post. Paste a video link or full embed iframe; YouTube appears first and LinkedIn below.</p></div>
+  <div className="space-y-2"><Label htmlFor="youtubeVideo">YouTube video</Label><div className="flex gap-1"><Input id="youtubeVideo" type="url" value={value.youtubeVideo} placeholder="https://youtu.be/…" onChange={e=>set({...value,youtubeVideo:cleanVideoInput(e.target.value)})}/>{value.youtubeVideo&&<Button type="button" size="icon" variant="ghost" aria-label="Remove YouTube video" onClick={()=>set({...value,youtubeVideo:''})}><X/></Button>}</div></div>
+  <div className="space-y-2"><Label htmlFor="linkedinVideo">LinkedIn video</Label><div className="flex gap-1"><Input id="linkedinVideo" type="url" value={value.linkedinVideo} placeholder="Paste LinkedIn post link, embed URL or iframe" onChange={e=>set({...value,linkedinVideo:cleanVideoInput(e.target.value)})}/>{value.linkedinVideo&&<Button type="button" size="icon" variant="ghost" aria-label="Remove LinkedIn video" onClick={()=>set({...value,linkedinVideo:''})}><X/></Button>}</div></div>
   <div className="space-y-2"><Label htmlFor="video">Uploaded video</Label>
    {value.video.startsWith('/api/media/')?<video controls preload="metadata" className="max-h-40" src={value.video}/>:<Input id="video" type="url" value={value.video} placeholder="Upload a file or paste an MP4/WebM URL" onChange={e=>set({...value,video:e.target.value})}/>}
    <div className="flex gap-1"><Button type="button" variant="outline" className="flex-1" onClick={()=>pick('video')}><Video/>Choose video</Button>{value.video&&<Button type="button" size="icon" variant="ghost" aria-label="Remove uploaded video" onClick={()=>set({...value,video:''})}><X/></Button>}</div>

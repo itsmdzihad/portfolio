@@ -86,3 +86,23 @@ test('workspace lists paginate, filter and search in the database and strip bodi
  assert.deepEqual(await findWorkspace('   '),{posts:[],projects:[],files:[]});
  assert.deepEqual(await findWorkspace('.*'),{posts:[],projects:[],files:[]});
 });
+
+test('post videos accept LinkedIn share links, iframe embeds and short links',async t=>{
+ const originalFetch=globalThis.fetch;
+ t.after(async()=>{globalThis.fetch=originalFetch;if(mongoose.connection.name===process.env.DB_NAME)await mongoose.connection.dropDatabase();await disconnect()});
+ const share='https://www.linkedin.com/posts/itsmdzihad_why-i-built-dcam-a-better-way-to-share-your-ugcPost-7532755398269943808-LgZn/?utm_source=share&utm_medium=member_desktop';
+ let calls=0;
+ globalThis.fetch=async (input,init)=>{
+  calls++;assert.equal(String(input),'https://lnkd.in/p/gRP_Uuu3');assert.equal(init?.method,'HEAD');
+  return {ok:true,url:share,body:null} as Response;
+ };
+ const draft=await postService.create({title:'LinkedIn video',body:'',published:false,linkedinVideo:'https://lnkd.in/p/gRP_Uuu3'});
+ assert.equal(calls,1);
+ assert.equal(draft.linkedinVideo,'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7532755398269943808');
+ const updated=await postService.update({...draft,linkedinVideo:'<iframe src="https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7532755398269943808?compact=1" height="399" width="504" frameborder="0" allowfullscreen="" title="Embedded post"></iframe>'});
+ assert.equal(updated.linkedinVideo,'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7532755398269943808?compact=1');
+ const saved=await postService.update({...updated,linkedinVideo:share});
+ assert.equal(saved.linkedinVideo,'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7532755398269943808');
+ globalThis.fetch=async ()=>{throw new Error('offline')};
+ await assert.rejects(postService.create({title:'Broken short link',body:'',published:false,linkedinVideo:'https://lnkd.in/p/broken'}),/Could not resolve this LinkedIn short link/);
+});
