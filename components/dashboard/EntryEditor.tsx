@@ -9,12 +9,21 @@ import {Textarea} from '@/components/ui/textarea';
 import {saveEntry} from '@/actions/dashboard';
 import {ConfirmDialog} from '@/components/ui/confirm-dialog';
 import {mediaUrl,type Entry,type Kind,type PostInput,type ProjectInput} from '@/modules/content/content.validation';
+import {normalizeVideoFields} from '@/components/blog/video';
 import type {LibraryProps} from './MediaLibrary';
 import {PanelSkeleton} from '@/components/Loading';
+import {Spinner} from '@/components/ui/spinner';
 const MediaLibrary=lazy(()=>import('./MediaLibrary').then(m=>({default:m.MediaLibrary})));
 const PostWriter=lazy(()=>import('./PostWriter'));
 
 type Props=LibraryProps & {entry?:Entry;kind:Kind;onSaved:(entry:Entry)=>void;onClose:()=>void};
+const emptyPost:PostInput={title:'',published:false,cover:'',alt:'',body:'',video:'',youtubeVideo:'',linkedinVideo:'',publishedAt:''};
+const emptyProject:ProjectInput={title:'',published:false,cover:'',alt:'',category:'fullstack',links:[],stack:'',description:''};
+function initialValue(kind:Kind,entry?:Entry):PostInput|ProjectInput{
+ if(!entry)return {...(kind==='post'?emptyPost:emptyProject)};
+ if(kind==='post'&&'body' in entry)return {...entry,...normalizeVideoFields(entry)};
+ return entry;
+}
 function ProjectFields({value,change}:{value:ProjectInput,change:(p:ProjectInput)=>void}){
  const links=value.links;
  return <div className="space-y-4"><Label htmlFor="description">Description</Label><Textarea required id="description" rows={5} maxLength={1400} value={value.description} onChange={e=>change({...value,description:e.target.value})}/>
@@ -24,7 +33,7 @@ function ProjectFields({value,change}:{value:ProjectInput,change:(p:ProjectInput
  <Button type="button" variant="outline" disabled={links.length>=8} onClick={()=>change({...value,links:[...links,{label:'',url:''}]})}><Plus/>Add link</Button></div>
 }
 export function EntryEditor({kind,entry,onSaved,onClose,...library}:Props){
- const [value,set]=useState<PostInput|ProjectInput>(()=>entry??{title:'',published:false,cover:'',alt:'',...(kind==='post'?{body:'',video:'',publishedAt:''}:{category:'fullstack' as const,links:[],stack:'',description:''})});
+ const [value,set]=useState<PostInput|ProjectInput>(()=>initialValue(kind,entry));
  const [error,setError]=useState('');const [busy,lock]=useState(false);
  const [leave,setLeave]=useState(false);
  const [picker,pick]=useState<'cover'|'inline'|'video'|null>(null);
@@ -39,12 +48,20 @@ export function EntryEditor({kind,entry,onSaved,onClose,...library}:Props){
  const media=<>
  <div className="space-y-3"><p className="font-medium">Cover image</p>{value.cover&&<><img className="rounded-md w-full max-h-40 object-contain bg-muted" src={value.cover} alt={value.alt}/><Input aria-label="Cover description" placeholder="Describe this image" value={value.alt} maxLength={240} onChange={e=>set({...value,alt:e.target.value})}/></>}
  <div className="flex gap-2"><Button type="button" variant="outline" className="flex-1" onClick={()=>pick('cover')}><ImagePlus/>{value.cover?'Change':'Choose image'}</Button>{value.cover&&<Button type="button" variant="ghost" size="icon" aria-label="Remove cover" onClick={()=>set({...value,cover:'',alt:''})}><X/></Button>}</div></div>
- {'body' in value&&<div className="space-y-3"><Label htmlFor="video">Video</Label>{value.video.startsWith('/api/media/')?<video controls preload="metadata" className="max-h-40" src={value.video}/>:<Input id="video" type="url" value={value.video} placeholder="YouTube video link" onChange={e=>set({...value,video:e.target.value})}/>}<div className="flex gap-1"><Button type="button" variant="outline" className="flex-1" onClick={()=>pick('video')}><Video/>Choose video</Button>{value.video&&<Button type="button" size="icon" variant="ghost" aria-label="Remove video" onClick={()=>set({...value,video:''})}><X/></Button>}</div></div>}
+ {'body' in value&&<div className="space-y-3">
+  <div><p className="font-medium">Videos</p><p className="text-xs text-muted-foreground">Shown beside the post. If both links are set, YouTube appears first and LinkedIn below.</p></div>
+  <div className="space-y-2"><Label htmlFor="youtubeVideo">YouTube video</Label><div className="flex gap-1"><Input id="youtubeVideo" type="url" value={value.youtubeVideo} placeholder="https://youtu.be/…" onChange={e=>set({...value,youtubeVideo:e.target.value})}/>{value.youtubeVideo&&<Button type="button" size="icon" variant="ghost" aria-label="Remove YouTube video" onClick={()=>set({...value,youtubeVideo:''})}><X/></Button>}</div></div>
+  <div className="space-y-2"><Label htmlFor="linkedinVideo">LinkedIn video</Label><div className="flex gap-1"><Input id="linkedinVideo" type="url" value={value.linkedinVideo} placeholder="https://www.linkedin.com/feed/update/…" onChange={e=>set({...value,linkedinVideo:e.target.value})}/>{value.linkedinVideo&&<Button type="button" size="icon" variant="ghost" aria-label="Remove LinkedIn video" onClick={()=>set({...value,linkedinVideo:''})}><X/></Button>}</div></div>
+  <div className="space-y-2"><Label htmlFor="video">Uploaded video</Label>
+   {value.video.startsWith('/api/media/')?<video controls preload="metadata" className="max-h-40" src={value.video}/>:<Input id="video" type="url" value={value.video} placeholder="Upload a file or paste an MP4/WebM URL" onChange={e=>set({...value,video:e.target.value})}/>}
+   <div className="flex gap-1"><Button type="button" variant="outline" className="flex-1" onClick={()=>pick('video')}><Video/>Choose video</Button>{value.video&&<Button type="button" size="icon" variant="ghost" aria-label="Remove uploaded video" onClick={()=>set({...value,video:''})}><X/></Button>}</div>
+  </div>
+ </div>}
  </>;
  return <>
  <form onSubmit={e=>{e.preventDefault();submit((e.nativeEvent as SubmitEvent).submitter?.getAttribute('value')==='publish')}}>
- <fieldset disabled={busy} className="min-w-0 space-y-6"><div className="flex flex-wrap justify-between items-center gap-4"><div className="flex gap-3 items-center"><Button type="button" variant="outline" size="icon" aria-label="Back to list" onClick={()=>{if(dirty)setLeave(true);else onClose()}}><ArrowLeft/></Button><h1 className="font-semibold text-2xl tracking-tight">{entry?'Edit':'New'} {kind}</h1></div>
- <div className="flex gap-2"><Button variant="outline" type="submit" value="draft">{entry?.published?'Move to drafts':'Save draft'}</Button><Button type="submit" value="publish"><Send/>{busy?'Saving…':entry?.published?'Save changes':'Publish'}</Button></div></div>
+ <fieldset disabled={busy} aria-busy={busy||undefined} className="min-w-0 space-y-6"><div className="flex flex-wrap justify-between items-center gap-4"><div className="flex gap-3 items-center"><Button type="button" variant="outline" size="icon" aria-label="Back to list" onClick={()=>{if(dirty)setLeave(true);else onClose()}}><ArrowLeft/></Button><h1 className="font-semibold text-2xl tracking-tight">{entry?'Edit':'New'} {kind}</h1></div>
+ <div className="flex gap-2"><Button variant="outline" type="submit" value="draft">{entry?.published?'Move to drafts':'Save draft'}</Button><Button type="submit" value="publish" aria-busy={busy||undefined}>{busy?<Spinner size={15}/>:<Send/>}{busy?'Saving…':entry?.published?'Save changes':'Publish'}</Button></div></div>
  {error&&<p role="alert" className="text-destructive">{error}</p>}
  {'body' in value?<Suspense fallback={<PanelSkeleton panel="editor"/>}>
    <PostWriter post={value} change={set} busy={busy} media={media} chooseImage={insert=>{insertImage.current=insert;pick('inline')}}/>

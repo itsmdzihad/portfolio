@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -16,6 +16,9 @@ import {
 } from "lucide-react";
 import { saveSite } from "@/actions/dashboard";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { toast } from "@/components/ui/toaster";
+import { PanelSkeleton } from "@/components/Loading";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SectionPreview } from './SectionPreview';
 import { FieldLayout } from './FieldLayout';
@@ -34,6 +37,7 @@ import type { Asset } from "@/modules/media/media.model";
 import type { Site, Group, Row, Field } from "@/modules/site/types";
 import { imageSource } from "@/modules/site/templates";
 import { grouped } from "@/modules/site/categories";
+const MediaLibrary = lazy(() => import("./MediaLibrary").then((m) => ({ default: m.MediaLibrary })));
 type Change =
   | { type: "field"; index: number; field: number; value: string }
   | { type: "visibility"; index: number }
@@ -84,72 +88,35 @@ export function matchingGroups(groups: Group[], query: string) {
   );
 }
 function ImagePicker({
-  files,
   select,
 }: {
-  files: Asset[];
   select: (url: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [query, search] = useState("");
-  const images = files.filter(
-    (file) =>
-      file.kind === "image" &&
-      file.name.toLowerCase().includes(query.trim().toLowerCase()),
-  );
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(value) => {
-        setOpen(value);
-        search("");
-      }}
-    >
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <Images />
           Media library
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[85dvh] overflow-y-auto">
+      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
         <DialogTitle>Choose an image</DialogTitle>
         <DialogDescription>
-          To upload more images, open Media library in the sidebar. Your edits
-          will stay here.
+          To upload more images, close this picker and open Media library in the
+          sidebar. Your edits will stay here.
         </DialogDescription>
-        <Input
-          type="search"
-          aria-label="Search images"
-          placeholder="Search images"
-          value={query}
-          onChange={(e) => search(e.target.value)}
-        />
-        {images.length ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {images.map((file) => (
-              <button
-                key={file._id}
-                className="min-w-0 rounded-lg border p-1 hover:border-primary"
-                title={file.name}
-                onClick={() => {
-                  select(mediaUrl(file._id));
-                  setOpen(false);
-                }}
-              >
-                <img
-                  loading="lazy"
-                  className="aspect-square w-full object-cover rounded-md bg-muted"
-                  alt=""
-                  src={mediaUrl(file._id)}
-                />
-                <span className="block text-xs truncate p-1">{file.name}</span>
-              </button>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            {query ? "No matching images." : "No images in the library yet."}
-          </p>
+        {open && (
+          <Suspense fallback={<PanelSkeleton panel="media" />}>
+            <MediaLibrary
+              kind="image"
+              onSelect={(file) => {
+                select(mediaUrl(file._id));
+                setOpen(false);
+              }}
+            />
+          </Suspense>
         )}
       </DialogContent>
     </Dialog>
@@ -157,11 +124,9 @@ function ImagePicker({
 }
 function FieldEditor({
   field,
-  files,
   update,
 }: {
   field: Field;
-  files: Asset[];
   update: (value: string) => void;
 }) {
   const id = useId();
@@ -218,7 +183,7 @@ function FieldEditor({
               </span>
             )
           )}
-          <ImagePicker files={files} select={update} />
+          <ImagePicker select={update} />
         </div>
       )}
     </div>
@@ -279,7 +244,7 @@ type Props = {
   onSectionChange?: (id: string) => void;
   onSaved?: (site:Site)=>void;
   initialSite: Site;
-  files: Asset[];
+  files?: Asset[];
   active?: boolean;
   onDirty: (dirty: boolean) => void;
 };
@@ -289,7 +254,6 @@ export function PortfolioEditor({
   onSectionChange,
   onSaved,
   initialSite,
-  files,
   active = true,
   onDirty,
 }: Props) {
@@ -311,7 +275,6 @@ export function PortfolioEditor({
   useEffect(()=>{if(target){select(target.id);search("");expand(0);setPreview(false)}},[target]);
   const [busy, lock] = useState(false);
   const [error, setError] = useState("");
-  const [notice, notify] = useState("");
   const dirty =
     draft !== saved &&
     JSON.stringify(draft.groups) !== JSON.stringify(saved.groups);
@@ -347,7 +310,6 @@ export function PortfolioEditor({
       ...draft,
       groups: draft.groups.map((g) => (g.id === group.id ? group : g)),
     });
-    notify("");
     setError("");
   }
   function change(action: Change) {
@@ -361,12 +323,11 @@ export function PortfolioEditor({
     setDecision(null);
     setDraft(saved);
     setError("");
-    notify("Changes discarded.");
+    toast({ title: "Changes discarded", tone: "info" });
   }
   async function save() {
     lock(true);
     setError("");
-    notify("");
     try {
       const result = await saveSite(draft);
       if (!result.success) {
@@ -376,7 +337,11 @@ export function PortfolioEditor({
       setSaved(result.data);
       onSaved?.(result.data);
       setDraft(result.data);
-      notify("Portfolio saved.");
+      toast({
+        title: "Portfolio saved",
+        description: "Your changes are now live on the portfolio.",
+        tone: "success",
+      });
     } catch {
       setError("Could not save. Your edits are still here. Try again.");
     } finally {
@@ -423,9 +388,9 @@ export function PortfolioEditor({
           </div>
           <div className="focus-actions">
             <Button className="focus-mobile" variant="outline" onClick={()=>setPreview(!preview)}>{preview?'Edit':'Preview'}</Button>
-            <span role="status" className="text-xs text-muted-foreground">{busy?'Saving…':dirty?`${changed.length} changed`:notice||'Saved'}</span>
+            <span role="status" className="text-xs text-muted-foreground">{busy?<span className="studio-loading-status inline-flex"><Spinner size={13}/>Saving…</span>:dirty?`${changed.length} changed`:'Saved'}</span>
             {dirty&&<Button variant="ghost" disabled={busy} onClick={()=>setDecision('discard')}>Discard</Button>}
-            <Button disabled={!dirty||busy} onClick={save} title="Publish all changes"><Save/>Save changes</Button>
+            <Button disabled={!dirty||busy} aria-busy={busy||undefined} onClick={save} title="Publish all changes">{busy?<Spinner size={15}/>:<Save/>}Save changes</Button>
           </div>
         </div>
         {error&&<p role="alert" className="mt-2 text-destructive">{error}</p>}
@@ -483,7 +448,7 @@ export function PortfolioEditor({
                 </div>
               </details>}
             </div>}
-            {row&&<FieldLayout key={`${current.id}-${index}-${row.template}`} row={row} group={current.id} render={(field,i)=><FieldEditor key={i} field={field} files={files} update={value=>change({type:'field',index,field:i,value})}/>}/>}
+            {row&&<FieldLayout key={`${current.id}-${index}-${row.template}`} row={row} group={current.id} render={(field,i)=><FieldEditor key={i} field={field} update={value=>change({type:'field',index,field:i,value})}/>}/>}
             {current.id==='work'&&<div className="focus-fields"><p>Choose which part of this section to edit.</p><Button variant="outline" onClick={()=>choose('cases')}>Case studies</Button><Button variant="outline" onClick={()=>choose('bento')}>More work</Button></div>}
           </fieldset>
           <SectionPreview site={draft} group={current} index={index}/>

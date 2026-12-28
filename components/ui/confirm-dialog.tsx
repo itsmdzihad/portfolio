@@ -3,6 +3,7 @@ import {useRef} from 'react';
 import {AlertDialog} from 'radix-ui';
 import {LogOut,Trash2,Undo2} from 'lucide-react';
 import {Button} from './button';
+import {Spinner} from './spinner';
 
 const icons={delete:Trash2,discard:Undo2,signout:LogOut};
 type Props={
@@ -10,6 +11,7 @@ type Props={
   title:string;
   description:string;
   confirmLabel:string;
+  busyLabel?:string;
   cancelLabel?:string;
   busy?:boolean;
   error?:string;
@@ -18,7 +20,7 @@ type Props={
 };
 
 // Mount when a decision is pending. The caller closes only after the action succeeds.
-export function ConfirmDialog({kind,title,description,confirmLabel,cancelLabel='Cancel',busy,error,onConfirm,onCancel}:Props){
+export function ConfirmDialog({kind,title,description,confirmLabel,busyLabel='Working…',cancelLabel='Cancel',busy,error,onConfirm,onCancel}:Props){
   const previous=useRef<HTMLElement|null>(null);
   const Icon=icons[kind];
   return <AlertDialog.Root open onOpenChange={open=>{if(!open&&!busy)onCancel()}}>
@@ -37,8 +39,8 @@ export function ConfirmDialog({kind,title,description,confirmLabel,cancelLabel='
         </div>
         <div className="studio-alert-buttons">
           <AlertDialog.Cancel asChild><Button type="button" variant="outline" disabled={busy}>{cancelLabel}</Button></AlertDialog.Cancel>
-          <Button type="button" variant={kind==='signout'?'default':'destructive'} disabled={busy} onClick={onConfirm}>
-            {busy?'Working…':confirmLabel}
+          <Button type="button" variant={kind==='signout'?'default':'destructive'} disabled={busy} aria-busy={busy||undefined} onClick={onConfirm}>
+            {busy&&<Spinner size={15}/>}{busy?busyLabel:confirmLabel}
           </Button>
         </div>
       </AlertDialog.Content>

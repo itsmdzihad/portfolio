@@ -45,7 +45,7 @@ test('home and feed queries limit published data, and only the active editor rec
  const draft=await postService.create({title:'Private post',body,published:false});
  const latest=await latestPosts();
  assert.equal(latest.length,3);
- assert.deepEqual(Object.keys(latest[0]).sort(),['_id','title','video']);
+ assert.deepEqual(Object.keys(latest[0]).sort(),['_id','linkedinVideo','title','video','youtubeVideo']);
  assert.equal(latest[0]._id,live._id);
  const first=await feedPage(1),second=await feedPage(2);
  assert.equal(first.hasMore,true);assert.equal(second.hasMore,false);
@@ -57,4 +57,32 @@ test('home and feed queries limit published data, and only the active editor rec
  const editing=await workspacePosts(draft._id);
  assert.deepEqual(editing.find(p=>p._id===draft._id),draft);
  assert.deepEqual(editing.filter(p=>'body' in p).map(p=>[p._id,p.body]),[[draft._id,body]]);
+});
+
+test('workspace lists paginate, filter and search in the database and strip bodies',async t=>{
+ t.after(async()=>{if(mongoose.connection.name===process.env.DB_NAME)await mongoose.connection.dropDatabase();await disconnect()});
+ const {workspacePostsPage}=await import('../modules/content/post-queries');
+ const {findWorkspace}=await import('../modules/content/search');
+ for(let i=0;i<10;i++)await postService.create({title:`Workspace post ${i}`,body:'private body',published:i%2===0});
+ for(let i=0;i<9;i++)await projectService.create({title:`Workspace project ${i}`,description:'Work',category:'fullstack',published:i%3!==0});
+ const first=await workspacePostsPage({page:1,status:'all',query:'workspace post'});
+ const second=await workspacePostsPage({page:2,status:'all',query:'workspace post'});
+ assert.equal(first.total,10);assert.equal(first.items.length,8);assert.equal(first.hasMore,true);
+ assert.equal(second.items.length,2);assert.equal(second.hasMore,false);
+ assert.deepEqual(new Set([...first.items,...second.items].map(item=>item._id)).size,10);
+ assert.ok([...first.items,...second.items].every(item=>!('body' in item)));
+ const drafts=await workspacePostsPage({status:'drafts',query:'post'});
+ assert.equal(drafts.total,5);assert.ok(drafts.items.every(item=>!item.published));
+ const clamped=await workspacePostsPage({page:99});
+ assert.equal(clamped.page,2);assert.equal(clamped.items.length,2);
+ const projects=await projectService.page({page:2,status:'published',query:'project'});
+ assert.equal(projects.total,6);assert.equal(projects.items.length,6);assert.equal(projects.page,1);
+ const projectPage=await projectService.page({page:1,status:'all',query:'project'});
+ assert.equal(projectPage.total,9);assert.equal(projectPage.items.length,8);
+ const foundProject=await findWorkspace('workspace project 1');
+ assert.equal(foundProject.projects.length,1);assert.equal(foundProject.posts.length,0);
+ const foundPost=await findWorkspace('workspace post 1');
+ assert.equal(foundPost.posts.length,1);assert.deepEqual(Object.keys(foundPost.posts[0]).sort(),['_id','title']);
+ assert.deepEqual(await findWorkspace('   '),{posts:[],projects:[],files:[]});
+ assert.deepEqual(await findWorkspace('.*'),{posts:[],projects:[],files:[]});
 });

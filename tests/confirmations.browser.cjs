@@ -17,13 +17,17 @@ async function bundle() {
       window.openStudio=(section,editing=false)=>root.render(<Dashboard key={++count}
         initialSection={section} initialSite={defaults()} initialPortfolioSection="credentials"
         initialEditor={editing?{kind:section}:undefined} navigate={href=>window.actions.push(href)}
-        initialPosts={[{_id:'one',title:'My post',video:'',updatedAt:'2026-02-01'}]} initialProjects={[]}
+        initialPosts={[{_id:'one',title:'My post',video:'',youtubeVideo:'',linkedinVideo:'',updatedAt:'2026-02-01'}]} initialProjects={[]}
         initialFiles={[{kind:'image',_id:'two',format:'png',name:'Photo',bytes:1024}]} />);
     `},plugins:[{name:'offline',setup(b){
       b.onResolve({filter:/^(@\/actions\/dashboard|next-auth\/react)$/},()=>({path:'offline',namespace:'test'}));
       b.onLoad({filter:/.*/,namespace:'test'},()=>({contents:`
         function disabled(){throw Error('Writes disabled')}
         export {disabled as saveSite,disabled as saveEntry,disabled as signFileUpload,disabled as completeFileUpload,disabled as renameFile};
+        export async function listPostsPage(){return {success:true,data:{items:[],total:0,page:1,pageSize:8,hasMore:false}}}
+        export async function listProjectsPage(){return {success:true,data:{items:[],total:0,page:1,pageSize:8,hasMore:false}}}
+        export async function listMediaPage(){return {success:true,data:{items:[],total:0,page:1,pageSize:12,hasMore:false}}}
+        export async function searchWorkspace(){return {success:true,data:{posts:[],projects:[],files:[]}}}
         export async function signOut(){window.actions.push('signout');throw Error('Offline')}
         export async function deleteFile(id){window.actions.push(id);return {success:false,message:'File in use'}}
         export async function deleteEntry(kind,{_id}){window.actions.push(_id);return {success:true}}

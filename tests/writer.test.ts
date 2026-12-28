@@ -8,7 +8,7 @@ import {parseBody,serializeBody,looksLikeMarkdown,sourceFormat} from '@/componen
 
 const media='877e6cef-2c21-41c3-ac61-552f10f34531';
 const src=`/api/media/${media}`;
-const post={cover:'',video:'',title:'Example',alt:'',published:false,publishedAt:''};
+const post={cover:'',video:'',youtubeVideo:'',linkedinVideo:'',title:'Example',alt:'',published:false,publishedAt:''};
 test('live edits survive Markdown storage and public rendering',()=>{
   const text=`## বাংলা\n\nHello **world** and _more_.\n\n![File](${src})\n\nAn ![inline](${src}) picture.\n\n> Quote\n\n- A\n- B\n\n\`\`\`js\nconst n = 1\n\`\`\`\n\n~~old~~\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n- [x] Done`;
   const body=serializeBody(parseBody(text));

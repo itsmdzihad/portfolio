@@ -34,3 +34,22 @@ test('direct upload signing checks file metadata before contacting Cloudinary',a
 await assert.rejects(mediaService.signUpload({name:'huge.png',kind:'image',size:9*1024**2,type:'image/png'}),/up to 8 MB/);
 await assert.rejects(mediaService.signUpload({name:'notes.txt',kind:'video',size:12,type:'text/plain'}),/Choose a JPEG/);
 });
+
+test('media library paginates, filters and searches on the server',async t=>{
+ await connectDB();
+ t.after(async()=>{if(mongoose.connection.name===process.env.DB_NAME)await mongoose.connection.dropDatabase();await disconnect()});
+ for(let i=0;i<15;i++){
+  const id=randomUUID();
+  await Media.create({_id:id,publicId:`zihad-portfolio/${id}`,name:`asset-${String(i).padStart(2,'0')}.webp`,kind:i%3===0?'video':'image',format:i%3===0?'mp4':'webp',bytes:100+i});
+ }
+ const first=await mediaService.page({page:1});
+ const second=await mediaService.page({page:2});
+ assert.equal(first.total,15);assert.equal(first.items.length,12);assert.equal(first.hasMore,true);
+ assert.equal(second.items.length,3);assert.equal(second.hasMore,false);
+ assert.equal(new Set([...first.items,...second.items].map(item=>item._id)).size,15);
+ const images=await mediaService.page({page:1,query:'asset-1',kind:'image'});
+ assert.ok(images.total>=1);assert.ok(images.items.every(item=>item.kind==='image'&&item.name.includes('asset-1')));
+ const none=await mediaService.page({query:'no-such-file'});
+ assert.equal(none.total,0);assert.deepEqual(none.items,[]);
+ assert.equal(await mediaService.count(),15);
+});

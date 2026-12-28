@@ -13,7 +13,8 @@
     "test:confirmations": "node tests/confirmations.browser.cjs",
     "typecheck": "tsc --noEmit",
     "import:legacy": "node --env-file=.env --import tsx scripts/import-legacy.ts",
-    "import:linkedin": "node --env-file=.env --import tsx scripts/import-linkedin.ts"
+    "import:linkedin": "node --env-file=.env --import tsx scripts/import-linkedin.ts",
+    "test:dashboard": "node tests/dashboard-pagination.browser.cjs"
   },
   "dependencies": {
     "@fontsource-variable/geist":"^6.0.0",

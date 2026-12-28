@@ -1,30 +1,33 @@
 "use client";
 import type {Site,SiteIndex} from '@/modules/site/types';
-import {lazy,Suspense,useEffect,useState} from 'react';
+import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {PanelSkeleton} from '@/components/Loading';
 import Link from 'next/link';
 import {signOut} from 'next-auth/react';
-import {ArrowUpRight,ChevronRight,FileText,FolderGit2,Globe2,Images,LayoutDashboard,LogOut,Menu,Pencil,Plus,Search,Trash2,Video,ChevronLeft,ExternalLink,Check,PenLine} from 'lucide-react';
+import {ArrowUpRight,ChevronRight,FileText,FolderGit2,Globe2,Images,LayoutDashboard,LogOut,Menu,Pencil,Plus,Search,Trash2,Video,ChevronLeft,PenLine} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {Badge} from '@/components/ui/badge';
 import {Card} from '@/components/ui/card';
 import {Separator} from '@/components/ui/separator';
 import {Tabs,TabsList,TabsTrigger} from '@/components/ui/tabs';
-import {Dialog,DialogContent,DialogDescription,DialogTitle,DialogHeader,DialogFooter} from '@/components/ui/dialog';
 import {ConfirmDialog} from '@/components/ui/confirm-dialog';
 import {Sheet,SheetContent,SheetTitle,SheetTrigger} from '@/components/ui/sheet';
 import {Table,TableBody,TableHead,TableHeader,TableCell,TableRow} from '@/components/ui/table';
-import {deleteEntry} from '@/actions/dashboard';
+import {Spinner} from '@/components/ui/spinner';
+import {toast} from '@/components/ui/toaster';
+import {deleteEntry,listPostsPage,listProjectsPage} from '@/actions/dashboard';
 import type {Entry,Kind,Project} from '@/modules/content/content.validation';
 import type {WorkspacePost} from '@/modules/content/post-queries';
 import type {Asset} from '@/modules/media/media.model';
+import {WORKSPACE_PAGE_SIZE} from '@/lib/pagination';
 import {grouped} from '@/modules/site/categories';
 import {cn} from '@/lib/utils';
 import {StudioHome} from './StudioHome';
 import {WorkspaceSearch} from './WorkspaceSearch';
-import {dateLabel,visibleEntries} from './desk';
+import {dateLabel} from './desk';
+import {postHasVideo} from '@/components/blog/video';
 const PortfolioEditor=lazy(()=>import('./PortfolioEditor').then(m=>({default:m.PortfolioEditor})));
 const EntryEditor=lazy(()=>import('./EntryEditor').then(m=>({default:m.EntryEditor})));
 const MediaLibrary=lazy(()=>import('./MediaLibrary').then(m=>({default:m.MediaLibrary})));
@@ -36,21 +39,55 @@ export const dashboardPaths:Record<DashboardSection,string>={
  project:'/dashboard/projects',
  media:'/dashboard/media',
 };
+type WorkspaceCounts={posts:number;projects:number;media:number;drafts:number};
 type ListItem=WorkspacePost|Project;
 const editorPath=(kind:Kind,entry?:ListItem)=>`${dashboardPaths[kind]}/${entry?encodeURIComponent(entry._id):'new'}`;
 const navigation=[['overview','Overview',LayoutDashboard],['portfolio','Portfolio',Globe2],['post','Posts',FileText],['project','Projects',FolderGit2],['media','Media library',Images]] as const;
 type Section=DashboardSection;
-type Props={initialPosts:WorkspacePost[],initialProjects:Project[],initialFiles:Asset[],initialSite?:Site|SiteIndex,initialSection?:DashboardSection,initialPortfolioSection?:string,initialEditor?:{kind:Kind,entry?:Entry},initialFilter?:string,initialMediaFile?:string,initialNotice?:string};
+type Props={
+ initialPosts:WorkspacePost[];
+ initialProjects:Project[];
+ initialFiles:Asset[];
+ initialSite?:Site|SiteIndex;
+ initialSection?:DashboardSection;
+ initialPortfolioSection?:string;
+ initialEditor?:{kind:Kind;entry?:Entry};
+ initialFilter?:string;
+ initialQuery?:string;
+ initialMediaFile?:string;
+ initialNotice?:string;
+ initialPage?:number;
+ initialPostsTotal?:number;
+ initialProjectsTotal?:number;
+ initialMediaTotal?:number;
+ initialCounts?:WorkspaceCounts;
+ initialDraftPosts?:WorkspacePost[];
+ initialDraftProjects?:Project[];
+};
 export function DashboardRoute(props:Props){
  const router=useRouter();
  return <Dashboard {...props} navigate={href=>router.push(href)}/>;
 }
-export default function Dashboard({initialPosts,initialProjects,initialFiles,initialSite,initialSection:section='overview',initialPortfolioSection,initialEditor:editor,initialFilter='all',initialMediaFile='',initialNotice='',navigate=href=>window.location.assign(href)}:Props & {navigate?:(href:string)=>void}){
+function ListSkeleton({label}:{label:string}){
+ return <div role="status" aria-label={label} className="studio-list-loading">
+  {Array.from({length:5},(_,i)=><div key={i} className="studio-list-loading-row studio-skeleton" aria-hidden="true"><span/><span/><span/><span/><span/></div>)}
+ </div>;
+}
+export default function Dashboard({initialPosts,initialProjects,initialFiles,initialSite,initialSection:section='overview',initialPortfolioSection,initialEditor:editor,initialFilter='all',initialQuery='',initialMediaFile='',initialNotice='',initialPage=0,initialPostsTotal,initialProjectsTotal,initialMediaTotal,initialCounts,initialDraftPosts,initialDraftProjects,navigate=href=>window.location.assign(href)}:Props & {navigate?:(href:string)=>void}){
  const [portfolioDirty,setPortfolioDirty]=useState(false);
  const [site,setSite]=useState(initialSite);
  const [portfolioSection,setPortfolioSection]=useState<string|undefined>(initialPortfolioSection);
- const [mediaSearch]=useState({name:initialMediaFile});
- const [posts,setPosts]=useState(initialPosts),[projects,setProjects]=useState(initialProjects),[files,onFiles]=useState(initialFiles);
+ const [posts,setPosts]=useState(initialPosts);
+ const [projects,setProjects]=useState(initialProjects);
+ const [postsTotal,setPostsTotal]=useState(initialPostsTotal??initialPosts.length);
+ const [projectsTotal,setProjectsTotal]=useState(initialProjectsTotal??initialProjects.length);
+ const startingCounts:WorkspaceCounts=initialCounts??{
+  posts:initialPostsTotal??initialPosts.length,
+  projects:initialProjectsTotal??initialProjects.length,
+  media:initialMediaTotal??initialFiles.length,
+  drafts:[...initialPosts,...initialProjects].filter(item=>!item.published).length,
+ };
+ const [counts,setCounts]=useState(startingCounts);
  const [menu,setMenu]=useState(false);const [portfolioOpen,setPortfolioOpen]=useState(section==='portfolio');
  const families=site?grouped<SiteIndex['groups'][number]>(site.groups):[];
  const activePortfolio=portfolioSection??site?.groups[0]?.id;
@@ -61,10 +98,29 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
   setPortfolioOpen(true);
   setOpenCategories(prev=>prev.has(category)?prev:new Set(prev).add(category));
  },[category,activePortfolio]);
- const [query,search]=useState(''),[filter,setFilter]=useState(initialFilter),[page,go]=useState(0);
  const [pending,remove]=useState<ListItem|null>(null);const [busy,lock]=useState(false);
+ const [error,setError]=useState('');
  const [confirmation,setConfirmation]=useState<{kind:'discard'|'signout',title:string,description:string,confirmLabel:string,action:()=>void}|null>(null);
- const [notice,notify]=useState(initialNotice);const [error,setError]=useState('');
+ const listKind: 'post'|'project'|null=editor?null:section==='project'?'project':section==='post'?'post':null;
+ const [filter,setFilter]=useState(initialFilter);
+ const [query,search]=useState(initialQuery);
+ const [debouncedQuery,setDebouncedQuery]=useState(initialQuery);
+ const [page,go]=useState(initialPage);
+ const [listLoading,setListLoading]=useState(false);
+ const [listError,setListError]=useState('');
+ const [listRetry,retryList]=useState(0);
+ const listSeq=useRef(0);
+ const loadedListKey=useRef(listKind?`${listKind}|${initialPage}|${initialFilter}|${initialQuery}`:'');
+ const mediaSearch={name:initialMediaFile};
+ useEffect(()=>{
+  if(!initialNotice)return;
+  toast({title:initialNotice,description:'Your changes are saved in the workspace.',tone:'success'});
+  const url=new URL(window.location.href);
+  if(url.searchParams.has('saved')){
+   url.searchParams.delete('saved');
+   window.history.replaceState(window.history.state,'',url.pathname+url.search);
+  }
+ },[initialNotice]);
  useEffect(()=>{
   if(section!=='portfolio')return;
   function syncPath(){
@@ -75,12 +131,51 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
   window.addEventListener('popstate',syncPath);
   return()=>window.removeEventListener('popstate',syncPath);
  },[section]);
+ useEffect(()=>{
+  if(!listKind||query===debouncedQuery)return;
+  const timer=setTimeout(()=>setDebouncedQuery(query),240);
+  return()=>clearTimeout(timer);
+ },[query,debouncedQuery,listKind]);
+ useEffect(()=>{
+  if(!listKind)return;
+  const key=`${listKind}|${page}|${filter}|${debouncedQuery}`;
+  if(key===loadedListKey.current)return;
+  const seq=++listSeq.current;
+  setListLoading(true);setListError('');
+  const request=listKind==='post'
+   ?listPostsPage({page:page+1,status:filter,query:debouncedQuery})
+   :listProjectsPage({page:page+1,status:filter,query:debouncedQuery});
+  request.then(result=>{
+   if(seq!==listSeq.current)return;
+   if(result.success){
+    const actual=Math.max(0,result.data.page-1);
+    loadedListKey.current=`${listKind}|${actual}|${filter}|${debouncedQuery}`;
+    if(listKind==='post'){setPosts(result.data.items as WorkspacePost[]);setPostsTotal(result.data.total)}
+    else{setProjects(result.data.items as Project[]);setProjectsTotal(result.data.total)}
+    if(actual!==page)go(actual);
+   }else setListError(result.message);
+  }).catch(()=>{
+   if(seq!==listSeq.current)return;
+   setListError(`Could not load ${listKind}s. Check your connection and try again.`);
+  }).finally(()=>{if(seq===listSeq.current)setListLoading(false)});
+ },[listKind,page,filter,debouncedQuery,listRetry]);
+ useEffect(()=>{
+  if(!listKind)return;
+  const url=new URL(window.location.href);
+  if(page>0)url.searchParams.set('page',String(page+1));else url.searchParams.delete('page');
+  if(filter!=='all')url.searchParams.set('status',filter);else url.searchParams.delete('status');
+  if(debouncedQuery)url.searchParams.set('q',debouncedQuery);else url.searchParams.delete('q');
+  url.searchParams.delete('saved');
+  if(url.href!==window.location.href)window.history.replaceState(window.history.state,'',url.pathname+url.search);
+ },[listKind,page,filter,debouncedQuery]);
  const kind=section==='project'?'project':'post';
  const items:ListItem[]=kind==='post'?posts:projects;
- const matches=visibleEntries(items,query,filter);const current=Math.min(page,Math.max(0,Math.ceil(matches.length/8)-1));
- const overview=section==='overview';const data=matches.slice(current*8,current*8+8);
+ const total=kind==='post'?postsTotal:projectsTotal;
+ const overview=section==='overview';
+ const data=items;
+ const pendingSearch=listKind?query!==debouncedQuery:false;
  const title=navigation.find(([value])=>section===value)![1];
- const counts={post:posts.length,project:projects.length,media:files.length};
+ const navCounts:Record<DashboardSection,number|undefined>={overview:undefined,portfolio:undefined,post:counts.posts,project:counts.projects,media:counts.media};
  function askLeave(target:'editor'|'portfolio',action:()=>void){
   setConfirmation({
    kind:'discard',
@@ -90,17 +185,20 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
    action,
   });
  }
+ function resetList(){
+  search('');setDebouncedQuery('');setFilter('all');go(0);setListError('');
+ }
  function navClick(event:React.MouseEvent,next:Section){
   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   const proceed=()=>{
    setMenu(false);
-   if(section===next&&!editor){notify('');setError('');setFilter('all');search('');go(0);}
+   if(section===next&&!editor){resetList();setError('');}
    navigate(dashboardPaths[next]);
   };
   if(editor){event.preventDefault();askLeave('editor',proceed);return;}
   if(section==='portfolio'&&next!=='portfolio'&&portfolioDirty){event.preventDefault();askLeave('portfolio',proceed);return;}
   setMenu(false);
-  if(section===next&&!editor){notify('');setError('');setFilter('all');search('');go(0);}
+  if(section===next&&!editor)resetList();
  }
  function openPortfolio(event:React.MouseEvent,id?:string){
   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
@@ -131,19 +229,39 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
   const params=new URLSearchParams();
   if(next==='post'||next==='project'){if(status!=='all')params.set('status',status)}
   if(next==='media'){if(file)params.set('file',file)}
-  const query=params.size?`?${params}`:'';
+  const queryString=params.size?`?${params}`:'';
   const proceed=()=>{
-   if(section===next&&!editor){search('');setFilter(status);go(0);}
-   navigate(dashboardPaths[next]+query);
+   if(section===next&&!editor){resetList();}
+   navigate(dashboardPaths[next]+queryString);
   };
   if(editor){askLeave('editor',proceed);return true;}
   if(section==='portfolio'&&next!=='portfolio'&&portfolioDirty){askLeave('portfolio',proceed);return true;}
   proceed();
   return true;
  }
+ function listUrl(kind:Kind,pageIndex:number){
+  const url=new URL(window.location.href);
+  if(pageIndex>0)url.searchParams.set('page',String(pageIndex+1));else url.searchParams.delete('page');
+  if(section===kind&&filter!=='all')url.searchParams.set('status',filter);else url.searchParams.delete('status');
+  if(section===kind&&debouncedQuery)url.searchParams.set('q',debouncedQuery);else url.searchParams.delete('q');
+  url.searchParams.delete('saved');
+  return url.pathname+url.search;
+ }
+ function returnUrl(kind:Kind){
+  let href=dashboardPaths[kind];
+  try{href=sessionStorage.getItem(`zihad-dashboard-list:${kind}`)||href}catch{}
+  return href;
+ }
  function start(kind:Kind,entry?:ListItem){
   const href=editorPath(kind,entry);
-  const proceed=()=>{setMenu(false);enterEditor(href);};
+  const proceed=()=>{
+   setMenu(false);
+   try{
+    if(!editor&&section===kind)sessionStorage.setItem(`zihad-dashboard-list:${kind}`,listUrl(kind,page));
+    else if(!editor)sessionStorage.removeItem(`zihad-dashboard-list:${kind}`);
+   }catch{}
+   enterEditor(href);
+  };
   if(editor){askLeave('editor',proceed);return;}
   if(section==='portfolio'&&portfolioDirty){askLeave('portfolio',proceed);return;}
   proceed();
@@ -153,23 +271,44 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
   if(!portfolioDirty){signOutNow();return;}
   setConfirmation({kind:'signout',title:'Sign out?',description:'You have unsaved portfolio changes. Signing out will discard them.',confirmLabel:'Sign out',action:signOutNow});
  }
- const studio={posts,projects,files,site,start,jump,browse:open};
+ const studio={
+  posts,projects,site,
+  postsTotal:counts.posts,projectsTotal:counts.projects,mediaTotal:counts.media,draftsTotal:counts.drafts,
+  draftPosts:initialDraftPosts,draftProjects:initialDraftProjects,
+  start,jump,browse:open,
+ };
  function saved(item:Entry){
-  const next:Section='body' in item?'post':'project';
-  navigate(dashboardPaths[next]+`?saved=${item.published?'published':'draft'}`);
+  const next:Kind='body' in item?'post':'project';
+  toast({title:item.published?'Published changes saved':'Draft saved',description:`“${item.title}” ${item.published?'is live on your blog.':'was saved as a draft.'}`,tone:'success'});
+  navigate(returnUrl(next));
  }
- async function confirmDelete(){if(!pending)return;lock(true);try{
- const result=await deleteEntry(kind,{_id:pending._id,version:pending.version});
- if(!result.success){setError(result.message);return}
- if(kind==='post')setPosts(posts.filter(p=>p._id!==pending._id));else setProjects(projects.filter(p=>p._id!==pending._id));remove(null);notify('Deleted successfully.');
- }catch{setError('Could not delete. Please try again.')}finally{lock(false)}}
+ function clearFilters(){search('');setDebouncedQuery('');setFilter('all');go(0);setListError('');}
+ async function confirmDelete(){
+  if(!pending||busy)return;
+  const target=pending;
+  lock(true);setError('');
+  try{
+   const result=await deleteEntry(kind,{_id:target._id,version:target.version});
+   if(!result.success){setError(result.message);return}
+   setCounts(previous=>({
+    ...previous,
+    [kind==='post'?'posts':'projects']:Math.max(0,(kind==='post'?previous.posts:previous.projects)-1),
+    drafts:Math.max(0,previous.drafts-(target.published?0:1)),
+   }));
+   remove(null);
+   loadedListKey.current='';
+   retryList(value=>value+1);
+   toast({title:'Deleted successfully',description:`“${target.title}” was permanently deleted.`,tone:'success'});
+  }catch{setError('Could not delete. Please try again.')}
+  finally{lock(false)}
+ }
  const side=<div className="flex flex-col h-full px-4 py-5"><div className="flex items-center gap-3 px-2"><span className="grid bg-primary text-primary-foreground size-9 place-items-center rounded-lg text-xl font-bold tracking-tighter">Z.</span><div><p className="font-semibold tracking-tight text-base">Portfolio Studio</p><p className="text-xs text-muted-foreground">Md Zihad</p></div></div>
  <p className="text-muted-foreground text-[11px] uppercase tracking-wider font-medium px-3 mt-10 mb-2">Workspace</p>
  <nav className="flex flex-col gap-1">{navigation.filter(([value])=>value!=='portfolio'||site).map(([value,label,Icon])=><div key={value}>
  {value==='post'&&<p className="studio-kicker mt-5">Content</p>}
  {value==='portfolio'?<Button asChild variant="ghost" aria-current={!editor&&section==='portfolio'?'page':undefined} className="h-10 w-full justify-start gap-3 text-muted-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground"><a href={dashboardPaths[value]} onClick={event=>openPortfolio(event)}><Icon/>{label}
  {portfolioDirty&&<span className="ml-auto rounded-full size-2 bg-primary" title="Unsaved changes" aria-label="Unsaved changes"/>}</a></Button>:<Button asChild variant="ghost" aria-current={value===section?'page':undefined} className="h-10 w-full justify-start gap-3 text-muted-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground"><Link href={dashboardPaths[value]} onClick={event=>navClick(event,value)}><Icon/>{label}
- {value!=='overview'&&<span className="ml-auto text-xs tabular-nums">{counts[value]}</span>}</Link></Button>}
+ {!editor&&navCounts[value]!==undefined&&<span className="ml-auto text-xs tabular-nums">{navCounts[value]}</span>}</Link></Button>}
  {value==='portfolio'&&site&&<details className="studio-subnav" open={portfolioOpen} onToggle={event=>setPortfolioOpen(event.currentTarget.open)}><summary>Portfolio sections</summary>
   {families.map(([name,items])=><details className="studio-subnav-group" key={name} open={openCategories.has(name)} onToggle={event=>{const isOpen=event.currentTarget.open;setOpenCategories(previous=>{const next=new Set(previous);if(isOpen)next.add(name);else next.delete(name);return next})}}><summary className="studio-subnav-category">{name}</summary>
    {items.map(g=><a key={g.id} href={`/dashboard/portfolio/${g.id}`} onClick={event=>openPortfolio(event,g.id)} aria-current={section==='portfolio'&&activePortfolio===g.id?'page':undefined} className={cn('studio-subnav-link',section==='portfolio'&&activePortfolio===g.id&&'is-active')}><span className="truncate">{g.label}</span>{g.hidden&&<span className="ml-auto shrink-0 text-[10px] opacity-70">Hidden</span>}</a>)}
@@ -183,28 +322,35 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
  <WorkspaceSearch {...studio}/></header>
  <main className="mx-auto max-w-6xl px-4 sm:px-8 py-7 sm:py-10 space-y-6">
  {section==='portfolio'?initialSite&&'version' in initialSite&&<Suspense fallback={<PanelSkeleton panel="portfolio"/>}>
-  <PortfolioEditor initialSite={initialSite} files={files} section={portfolioSection} onSectionChange={jump} onSaved={setSite} onDirty={setPortfolioDirty}/>
+  <PortfolioEditor initialSite={initialSite} section={portfolioSection} onSectionChange={jump} onSaved={setSite} onDirty={setPortfolioDirty}/>
  </Suspense>:editor?<Suspense fallback={<PanelSkeleton panel="editor"/>}>
-  <EntryEditor key={editor.entry?._id??editor.kind} {...editor} files={files} onFiles={onFiles} onSaved={saved} onClose={()=>navigate(dashboardPaths[editor.kind])}/>
+  <EntryEditor key={editor.entry?._id??editor.kind} {...editor} onSaved={saved} onClose={()=>navigate(returnUrl(editor.kind))}/>
  </Suspense>:overview?<StudioHome {...studio}/>:<>
- <div className="flex flex-wrap justify-between items-center gap-4"><div><h1 className="font-semibold text-3xl tracking-tight">{title}</h1><p className="text-muted-foreground mt-1">{overview?'Your portfolio and publishing activity.':section==='media'?'Upload and reuse your images and videos.':section==='post'?'Write and manage your blog.':'Manage the project directory on your portfolio.'}</p></div>{section!=='media'&&<Button onClick={()=>start(kind)}><Plus/>New {kind}</Button>}</div>
- {notice&&<p role="status" className="flex gap-2 items-center text-emerald-800"><Check size={16}/>{notice}</p>}
- {section==='media'?<Suspense fallback={<PanelSkeleton panel="media"/>}><MediaLibrary files={files} onFiles={onFiles} searchTarget={mediaSearch}/></Suspense>:<>
+ <div className="flex flex-wrap justify-between items-center gap-4"><div><h1 className="font-semibold text-3xl tracking-tight">{title}</h1><p className="text-muted-foreground mt-1">{section==='media'?'Upload and reuse your images and videos.':section==='post'?'Write and manage your blog.':'Manage the project directory on your portfolio.'}</p></div>{section!=='media'&&<Button onClick={()=>start(kind)}><Plus/>New {kind}</Button>}</div>
+ {section==='media'?<Suspense fallback={<PanelSkeleton panel="media"/>}>
+  <MediaLibrary files={initialFiles} searchTarget={mediaSearch} initialQuery={initialMediaFile} initialPage={initialPage} initialTotal={initialMediaTotal??initialFiles.length} manageUrl onCountDelta={delta=>setCounts(previous=>({...previous,media:Math.max(0,previous.media+delta)}))}/>
+ </Suspense>:<>
  <Card className="gap-0 py-0 overflow-hidden">
- {overview?<div className="px-5 py-4 flex justify-between items-center"><h2 className="font-semibold text-base">Recent posts</h2><Button size="sm" variant="ghost" onClick={()=>open('post')}>View all<ChevronRight/></Button></div>:<div className="flex flex-wrap justify-between gap-4 p-4 items-center"><Tabs value={filter} onValueChange={value=>{setFilter(value);go(0)}}><TabsList>{['All','Published','Drafts'].map(label=><TabsTrigger key={label} value={label.toLowerCase()}>{label}</TabsTrigger>)}</TabsList></Tabs><div className="relative w-full sm:w-64"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/><Input type="search" className="pl-9" aria-label={`Search ${kind}s`} placeholder={`Search ${kind}s`} value={query} onChange={e=>{search(e.target.value);go(0)}}/></div></div>}
- {!data.length?<div className="text-center py-12 px-4 border-t"><p className="font-medium">{items.length?'No matching results':`No ${kind}s yet`}</p><Button variant="link" onClick={()=>items.length?open(section):start(kind)}>{items.length?'Clear filters':`Create your first ${kind}`}</Button></div>:<Table className="table-fixed"><TableHeader><TableRow><TableHead>Title</TableHead><TableHead className="hidden md:table-cell w-32">Status</TableHead><TableHead className="hidden sm:table-cell w-36">Updated</TableHead><TableHead className="w-32 sm:w-36 text-right">Actions</TableHead></TableRow></TableHeader>
+ <div className="flex flex-wrap justify-between gap-4 p-4 items-center">
+  <Tabs value={filter} onValueChange={value=>{setFilter(value);go(0);setListError('')}}><TabsList>{['All','Published','Drafts'].map(label=><TabsTrigger key={label} value={label.toLowerCase()}>{label}</TabsTrigger>)}</TabsList></Tabs>
+  <div className="relative w-full sm:w-64"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/><Input type="search" className="pl-9 pr-9" aria-label={`Search ${kind}s`} aria-busy={pendingSearch||listLoading||undefined} placeholder={`Search ${kind}s`} value={query} onChange={e=>{search(e.target.value);go(0);setListError('')}}/>{pendingSearch?<span role="status" aria-label={`Searching ${kind}s`} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"><Spinner size={15}/></span>:null}</div>
+ </div>
+ {listLoading?<ListSkeleton label={`Loading ${kind}s`}/>:listError?<div role="alert" className="studio-list-error"><span>{listError}</span><Button type="button" size="sm" variant="outline" onClick={()=>retryList(value=>value+1)}>Try again</Button></div>:!data.length?<div className="text-center py-12 px-4 border-t"><p className="font-medium">{filter!=='all'||debouncedQuery.trim()?'No matching results':`No ${kind}s yet`}</p><Button variant="link" onClick={()=>filter!=='all'||debouncedQuery.trim()?clearFilters():start(kind)}>{filter!=='all'||debouncedQuery.trim()?'Clear filters':`Create your first ${kind}`}</Button></div>:<Table className="table-fixed"><TableHeader><TableRow><TableHead>Title</TableHead><TableHead className="hidden md:table-cell w-32">Status</TableHead><TableHead className="hidden sm:table-cell w-36">Updated</TableHead><TableHead className="w-32 sm:w-36 text-right">Actions</TableHead></TableRow></TableHeader>
  <TableBody>{data.map(item=>{
  const preview='video' in item?`/blog/${item._id}`:`/#project-${item._id}`;
- const Icon='video' in item?(item.video?Video:FileText):FolderGit2;
+ const Icon='video' in item?(postHasVideo(item)?Video:FileText):FolderGit2;
  return <TableRow key={item._id}><TableCell><button className="flex w-full items-center gap-3 text-left" onClick={()=>start(kind,item)}>
  {item.cover?<img src={item.cover} loading="lazy" decoding="async" className="rounded-md size-10 object-cover hidden sm:block" alt=""/>:<span className="hidden sm:grid bg-muted rounded-md size-10 place-items-center text-muted-foreground shrink-0"><Icon size={18}/></span>}
- <div className="min-w-0"><p className="font-medium truncate">{item.title}</p><p className="mt-0.5 truncate text-xs text-muted-foreground"><span className="md:hidden">{item.published?'Published':'Draft'} · </span>{'stack'in item?item.stack:item.video?'Video':'Article'}</p></div></button></TableCell>
+ <div className="min-w-0"><p className="font-medium truncate">{item.title}</p><p className="mt-0.5 truncate text-xs text-muted-foreground"><span className="md:hidden">{item.published?'Published':'Draft'} · </span>{'stack'in item?item.stack:postHasVideo(item)?'Video':'Article'}</p></div></button></TableCell>
  <TableCell className="hidden md:table-cell"><Badge variant="secondary" className={item.published?'bg-emerald-50 text-emerald-800':'bg-amber-50 text-amber-900'}>{item.published?'Published':'Draft'}</Badge></TableCell><TableCell className="hidden sm:table-cell text-muted-foreground">{dateLabel(item.updatedAt)}</TableCell>
  <TableCell><div className="flex justify-end">{item.published&&<Button asChild size="icon-sm" variant="ghost"><a target="_blank" rel="noreferrer" href={preview} title="View" aria-label={'View '+item.title}><ArrowUpRight/></a></Button>}<Button variant="ghost" size="icon-sm" title="Edit" aria-label={'Edit '+item.title} onClick={()=>start(kind,item)}><Pencil/></Button><Button size="icon-sm" variant="ghost" className="hover:text-destructive" title="Delete" aria-label={'Delete '+item.title} onClick={()=>{setError('');remove(item)}}><Trash2/></Button></div></TableCell></TableRow>})}</TableBody></Table>}
- {!overview&&matches.length>0&&<div className="flex justify-between items-center px-4 py-3 text-xs text-muted-foreground border-t"><span>{current*8+1}–{current*8+data.length} of {matches.length}</span><div className="flex gap-2"><Button variant="outline" size="icon-sm" aria-label="Previous page" disabled={!current} onClick={()=>go(current-1)}><ChevronLeft/></Button><Button variant="outline" size="icon-sm" aria-label="Next page" disabled={(current+1)*8>=matches.length} onClick={()=>go(current+1)}><ChevronRight/></Button></div></div>}</Card>
+ {total>0&&!listError&&<div className="studio-pager"><span>{page*WORKSPACE_PAGE_SIZE+1}–{page*WORKSPACE_PAGE_SIZE+data.length} of {total}{listLoading&&<span className="studio-loading-status ml-2 inline-flex"><Spinner size={12}/>Loading…</span>}</span><div className="studio-pager-buttons"><Button variant="outline" size="icon-sm" aria-label="Previous page" disabled={listLoading||page===0} onClick={()=>{setListError('');go(Math.max(0,page-1))}}><ChevronLeft/></Button><Button variant="outline" size="icon-sm" aria-label="Next page" disabled={listLoading||(page+1)*WORKSPACE_PAGE_SIZE>=total} onClick={()=>{setListError('');go(page+1)}}><ChevronRight/></Button></div></div>}
+ </Card>
  </>}
  </>}
- <Dialog open={!!pending} onOpenChange={v=>!v&&!busy&&remove(null)}><DialogContent><DialogHeader><DialogTitle>Delete {kind}?</DialogTitle><DialogDescription className="break-words">“{pending?.title}” will be permanently deleted. Media files stay in the library.</DialogDescription></DialogHeader>{error&&<p role="alert" className="text-destructive">{error}</p>}<DialogFooter><Button disabled={busy} variant="outline" onClick={()=>remove(null)}>Cancel</Button><Button disabled={busy} variant="destructive" onClick={confirmDelete}>Delete permanently</Button></DialogFooter></DialogContent></Dialog>
+ {pending&&<ConfirmDialog kind="delete" title={`Delete ${kind}?`} description={`“${pending.title}” will be permanently deleted. Media files stay in the library.`}
+  confirmLabel="Delete permanently" busyLabel="Deleting…" error={error} busy={busy}
+  onCancel={()=>{if(busy)return;remove(null);setError('')}} onConfirm={confirmDelete}/>}
  {confirmation&&<ConfirmDialog kind={confirmation.kind} title={confirmation.title} description={confirmation.description} confirmLabel={confirmation.confirmLabel}
   onCancel={()=>setConfirmation(null)} onConfirm={()=>{const next=confirmation;setConfirmation(null);next.action();}}/>}</main></div></div>
 }

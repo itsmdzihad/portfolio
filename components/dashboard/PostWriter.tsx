@@ -9,6 +9,7 @@ import {Textarea} from '@/components/ui/textarea';
 import {Tabs,TabsContent,TabsList,TabsTrigger} from '@/components/ui/tabs';
 import {Dialog,DialogContent,DialogTitle} from '@/components/ui/dialog';
 import {Story} from '@/components/blog/Story';
+import {postHasVideo} from '@/components/blog/video';
 import type {PostInput} from '@/modules/content/content.validation';
 import {fromDateTimeLocal,toDateTimeLocal} from './datetime';
 import {parseBody,pasteMarkdown,serializeBody,sourceFormat,writerExtensions,type Format} from './writer';
@@ -159,7 +160,7 @@ export default function PostWriter({post,change,busy,media,chooseImage}:Props){
     setLink(null);
   }
   const words=(live&&editor?editor.getText():post.body).trim().split(/\s+/).filter(Boolean).length;
-  const attachments=Number(!!post.cover)+Number(!!post.video);
+  const attachments=Number(!!post.cover)+Number(postHasVideo(post));
   return <Tabs className="writer" value={mode} onValueChange={next=>switchMode(next as Mode)} activationMode="manual" onKeyDown={e=>{
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&mode!=='Preview'&&link===null){e.stopPropagation();e.preventDefault();openLink()}
   }}>

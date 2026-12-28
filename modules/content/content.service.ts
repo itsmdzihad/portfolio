@@ -5,6 +5,8 @@ import {PostModel,ProjectModel,type Stored} from './content.model';
 import {contentValidation,idSchema,revision,references,type PostInput,type ProjectInput,type RecordInfo} from './content.validation';
 import { Media } from '@/modules/media/media.model';
 import {ContentError} from '@/lib/errors';
+import {escapeRegex} from '@/lib/search';
+import {clampPage,normalizePageNumber,normalizePageSize,normalizeQuery,normalizeStatus,WORKSPACE_PAGE_SIZE,type PageResult} from '@/lib/pagination';
 async function validatedMedia(data:PostInput|ProjectInput){
  const ids=references(data);
  if(!ids.length)return [];
@@ -33,6 +35,32 @@ function service<T extends PostInput|ProjectInput>(model:Model<Stored<T>>,valida
  await connectDB();const doc=await model.findOne({_id:id,published:true});
  return doc?serialize<T>(doc.toObject()):null;
  };
+ const get=async(id:string)=>{
+ if(!idSchema.safeParse(id).success)return null;
+ await connectDB();const doc=await model.findById(id);
+ return doc?serialize<T>(doc.toObject()):null;
+ };
+ const page=async(options:{page?:unknown;pageSize?:unknown;status?:unknown;query?:unknown}={}):Promise<PageResult<T&RecordInfo>>=>{
+ await connectDB();
+ const filter:Record<string,unknown>={};
+ const status=normalizeStatus(options.status);
+ if(status==='published')filter.published=true;
+ else if(status==='drafts')filter.published=false;
+ const query=normalizeQuery(options.query);
+ if(query)filter.title={$regex:escapeRegex(query),$options:'i'};
+ const requested=normalizePageNumber(options.page);
+ const pageSize=normalizePageSize(options.pageSize,WORKSPACE_PAGE_SIZE);
+ const total=await model.countDocuments(filter).exec();
+ const actual=total?clampPage(requested,total,pageSize):1;
+ const docs=await model.find(filter).sort({updatedAt:-1,_id:1}).skip((actual-1)*pageSize).limit(pageSize).lean().exec();
+ const items=docs.map(doc=>serialize<T>(doc as unknown as Stored<T>));
+ return {items,total,page:actual,pageSize,hasMore:actual*pageSize<total};
+ };
+ const counts=async()=>{
+ await connectDB();
+ const [total,drafts]=await Promise.all([model.countDocuments({}).exec(),model.countDocuments({published:false}).exec()]);
+ return {total,drafts};
+ };
  const create=async(payload:unknown)=>{
  const data=validator.parse(payload);await connectDB();
  const doc=await new model({...data,mediaIds:await validatedMedia(data)}).save();
@@ -48,7 +76,7 @@ function service<T extends PostInput|ProjectInput>(model:Model<Stored<T>>,valida
  const where=revision.parse({_id,version});await connectDB();
  if(!(await model.deleteOne(where)).deletedCount)throw new ContentError('Already changed or deleted. Refresh the list.');
  };
- return {list,getPublished,create,update,remove};
+ return {list,getPublished,get,page,counts,create,update,remove};
 }
 export const postService=service<PostInput>(PostModel,contentValidation.post);
 export const projectService=service<ProjectInput>(ProjectModel,contentValidation.project);

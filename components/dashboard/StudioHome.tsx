@@ -5,23 +5,24 @@ import {Card} from '@/components/ui/card';
 import {dateLabel} from './desk';
 import type {StudioProps} from './WorkspaceSearch';
 
-export function StudioHome({posts,projects,files,site,start,browse,jump}:StudioProps){
+export function StudioHome({posts,projects,site,draftPosts=[],draftProjects=[],postsTotal,projectsTotal,mediaTotal,draftsTotal,start,browse,jump}:StudioProps){
   const [drafts,setDrafts]=useState(false);
   const all=[...posts,...projects].sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
-  const pending=all.filter(item=>!item.published);
+  const pending=[...draftPosts,...draftProjects].sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
+  const draftCount=draftsTotal??pending.length;
   const items=(drafts?pending:all).slice(0,6);
   const profile=site?.groups.find(g=>g.id==='hero')?.rows?.[0]?.fields;
   const shortcuts=[['jobs','Experience'],['cases','Featured work'],['credentials','Certificates'],['contact','Contact & socials']];
   const stats=[
-    ['Posts',posts.length,FileText,()=>browse('post')],
-    ['Projects',projects.length,FolderGit2,()=>browse('project')],
-    ['Drafts',pending.length,PenLine,()=>setDrafts(true)],
-    ['Media files',files.length,Images,()=>browse('media')],
+    ['Posts',postsTotal??posts.length,FileText,()=>browse('post')],
+    ['Projects',projectsTotal??projects.length,FolderGit2,()=>browse('project')],
+    ['Drafts',draftCount,PenLine,()=>setDrafts(true)],
+    ['Media files',mediaTotal??0,Images,()=>browse('media')],
   ] as const;
   return <>
     <div className="flex flex-wrap gap-4 justify-between items-center">
       <div><h1 className="text-3xl tracking-tight font-semibold">Overview</h1>
-        <p className="text-muted-foreground mt-1">{pending.length?`${pending.length} ${pending.length===1?'draft is':'drafts are'} waiting for review.`:'No drafts waiting for review.'}</p>
+        <p className="text-muted-foreground mt-1">{draftCount?`${draftCount} ${draftCount===1?'draft is':'drafts are'} waiting for review.`:'No drafts waiting for review.'}</p>
       </div>
       <div className="flex gap-2"><Button variant="outline" onClick={()=>start('project')}><Plus/>New project</Button><Button onClick={()=>start('post')}><PenLine/>New post</Button></div>
     </div>

@@ -32,6 +32,10 @@ before(async () => {
         function disabled(){throw Error('Writes disabled')}
         export {disabled as signOut,disabled as saveSite,disabled as saveEntry,disabled as deleteEntry,
           disabled as signFileUpload,disabled as completeFileUpload,disabled as deleteFile,disabled as renameFile};
+        export async function listPostsPage(){return {success:true,data:{items:[],total:0,page:1,pageSize:8,hasMore:false}}}
+        export async function listProjectsPage(){return {success:true,data:{items:[],total:0,page:1,pageSize:8,hasMore:false}}}
+        export async function listMediaPage(){return {success:true,data:{items:[],total:0,page:1,pageSize:12,hasMore:false}}}
+        export async function searchWorkspace(){return {success:true,data:{posts:[],projects:[],files:[]}}}
       `}));
     }}],
   });

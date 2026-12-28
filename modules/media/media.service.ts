@@ -8,6 +8,8 @@ import {PostModel,ProjectModel} from '../content/content.model';
 import {idSchema} from '../content/content.validation';
 import {Media,type Asset} from './media.model';
 import {SiteModel} from '../site/site.model';
+import {escapeRegex} from '@/lib/search';
+import {clampPage,normalizePageNumber,normalizePageSize,normalizeQuery,MEDIA_PAGE_SIZE,type PageResult} from '@/lib/pagination';
 
 export async function prepareUpload(file:File){
  if(!(file instanceof File)||!file.size)throw new ContentError('Choose a file.');
@@ -73,6 +75,23 @@ async function list(){
  await connectDB();
  return Media.find({deleting:false}).select('_id name kind format bytes').sort({createdAt:-1}).lean<Asset[]>();
 }
+async function page(options:{page?:unknown;pageSize?:unknown;query?:unknown;kind?:unknown}={}):Promise<PageResult<Asset>>{
+ await connectDB();
+ const filter:Record<string,unknown>={deleting:false};
+ if(options.kind==='image'||options.kind==='video')filter.kind=options.kind;
+ const query=normalizeQuery(options.query);
+ if(query)filter.name={$regex:escapeRegex(query),$options:'i'};
+ const requested=normalizePageNumber(options.page);
+ const pageSize=normalizePageSize(options.pageSize,MEDIA_PAGE_SIZE,60);
+ const total=await Media.countDocuments(filter).exec();
+ const actual=total?clampPage(requested,total,pageSize):1;
+ const items=await Media.find(filter).select('_id name kind format bytes').sort({createdAt:-1,_id:1}).skip((actual-1)*pageSize).limit(pageSize).lean<Asset[]>();
+ return {items,total,page:actual,pageSize,hasMore:actual*pageSize<total};
+}
+async function count(){
+ await connectDB();
+ return Media.countDocuments({deleting:false}).exec();
+}
 async function inUse(id:string,publishedOnly:boolean){
  const filter={mediaIds:id,...(publishedOnly?{published:true}:{})};
  return Boolean(await PostModel.exists(filter)||await ProjectModel.exists(filter)||await SiteModel.exists(publishedOnly?{publicIds:id}:{mediaIds:id}));
@@ -91,4 +110,4 @@ async function remove(id:string){
  }catch(error){await Media.updateOne({_id:id},{deleting:false});throw error}
  await Media.deleteOne({_id:id});
 }
-export const mediaService={list,upload,signUpload,completeUpload,rename,remove,isPublic};
+export const mediaService={list,page,count,upload,signUpload,completeUpload,rename,remove,isPublic};

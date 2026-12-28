@@ -44,14 +44,47 @@ export function isDirectVideo(src:string){
  const url=parsed(src);
  return !!url&&/\.(mp4|webm)$/i.test(url.pathname);
 }
+function youtubeInText(body:string){
+ const match=body.match(/https?:\/\/(?:(?:www|m)\.)?(?:youtu\.be\/[^\s)\]"'<>]+|youtube(?:-nocookie)?\.com\/[^\s)\]"'<>]+)/i);
+ if(!match)return null;
+ const candidate=match[0].replace(/[.,;!?]+$/,'');
+ return youtubeId(candidate)?candidate:null;
+}
 export function postVideoSrc(video:string,body:string){
  const explicit=video.trim();
  if(explicit)return explicit;
- const match=body.match(/https?:\/\/(?:(?:www|m)\.)?(?:youtu\.be\/[^\s)\]"'<>]+|youtube(?:-nocookie)?\.com\/[^\s)\]"'<>]+)/i);
- if(!match)return '';
- const candidate=match[0].replace(/[.,;!?]+$/,'');
- return youtubeId(candidate)?candidate:'';
+ return youtubeInText(body)??'';
 }
 export function hasPostVideo(src:string){
  return youtubeId(src)!==null||linkedinEmbedUrl(src)!==null||isLinkedInUrl(src)||isDirectVideo(src);
+}
+type VideoFields={video?:string;youtubeVideo?:string;linkedinVideo?:string;body?:string};
+export function postHasVideo(post:Pick<VideoFields,'video'|'youtubeVideo'|'linkedinVideo'>){
+ return [post.youtubeVideo,post.video,post.linkedinVideo].some(src=>{
+  const value=(src??'').trim();
+  return !!value&&hasPostVideo(value);
+ });
+}
+export function postVideoSources(post:VideoFields){
+ const explicit=[post.youtubeVideo,post.video,post.linkedinVideo].map(src=>(src??'').trim()).filter(Boolean);
+ const raw=explicit.length?explicit:[youtubeInText(post.body??'')].filter((src):src is string=>!!src);
+ const youtube:string[]=[],other:string[]=[],linkedin:string[]=[];
+ const seen=new Set<string>();
+ for(const src of raw){
+  if(seen.has(src)||!hasPostVideo(src))continue;
+  seen.add(src);
+  if(youtubeId(src))youtube.push(src);
+  else if(isLinkedInUrl(src))linkedin.push(src);
+  else other.push(src);
+ }
+ // YouTube always comes first; LinkedIn always sits below other videos.
+ return [...youtube,...other,...linkedin];
+}
+export function normalizeVideoFields(entry:{video?:string;youtubeVideo?:string;linkedinVideo?:string}){
+ const video=(entry.video??'').trim();
+ const youtubeVideo=(entry.youtubeVideo??'').trim();
+ const linkedinVideo=(entry.linkedinVideo??'').trim();
+ if(video&&youtubeId(video))return {video:'',youtubeVideo:youtubeVideo||video,linkedinVideo};
+ if(video&&isLinkedInUrl(video))return {video:'',youtubeVideo,linkedinVideo:linkedinVideo||video};
+ return {video,youtubeVideo,linkedinVideo};
 }

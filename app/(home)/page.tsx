@@ -7,6 +7,7 @@ import {findGroup,galleryData,renderSection} from '@/modules/site/templates';
 import {admin} from '@/lib/auth';
 import {projectService} from '@/modules/content/content.service';
 import {latestPosts} from '@/modules/content/post-queries';
+import {postHasVideo} from '@/components/blog/video';
 export const dynamic='force-dynamic';
 export async function generateMetadata(){
  const settings=findGroup(await publicSite(),'settings');
@@ -19,5 +20,5 @@ export default async function Home(){
  {renderSection('hero',site)}{renderSection('experience',site)}{renderSection('highlights',site)}{renderSection('work',site)}
  {renderSection('directory',site,projects)}
  {blog&&<section className="directory-section" id="blog"><div className="container">{blog}
- {posts.map(post=><a key={post._id} href={'/blog/'+post._id} className="latest-row reveal"><span>{post.video?'Video':'Article'}</span><strong>{post.title}</strong><span>↗</span></a>)}</div></section>}
+ {posts.map(post=><a key={post._id} href={'/blog/'+post._id} className="latest-row reveal"><span>{postHasVideo(post)?'Video':'Article'}</span><strong>{post.title}</strong><span>↗</span></a>)}</div></section>}
  {renderSection('certificates',site)}{renderSection('contact',site)}</main>{renderSection('footer',site)}<Script src="/portfolio.js" strategy="afterInteractive"/></>}

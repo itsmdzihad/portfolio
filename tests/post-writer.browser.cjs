@@ -12,7 +12,7 @@ async function bundle() {
     import {EntryEditor} from './components/dashboard/EntryEditor';
     const root=createRoot(document.getElementById('test'));
     window.openPost=(body)=>root.render(<EntryEditor key={++window.count} kind="post"
-      entry={body?{title:'Test article',body,alt:'',cover:'',video:'',published:false,publishedAt:''}:undefined}
+      entry={body?{title:'Test article',body,alt:'',cover:'',video:'',youtubeVideo:'',linkedinVideo:'',published:false,publishedAt:''}:undefined}
       files={[{kind:'image',_id:'877e6cef-2c21-41c3-ac61-552f10f34531',format:'png',name:'Example',bytes:1024}]}
       onFiles={()=>{}} onClose={()=>{}} onSaved={()=>{}}/>);
     window.count=0;window.openPost(${JSON.stringify(body)});
@@ -21,7 +21,9 @@ async function bundle() {
     b.onLoad({filter:/.*/,namespace:'test'},()=>({contents:`
       function disabled(){throw Error('Writes disabled')}
       export async function saveEntry(kind,value){window.submitted=value;return {success:false,message:'Writes disabled'}}
-      export {disabled as saveFile,disabled as signFileUpload,disabled as completeFileUpload,disabled as renameFile,disabled as deleteFile};` }));
+      export {disabled as saveFile,disabled as signFileUpload,disabled as completeFileUpload,disabled as renameFile,disabled as deleteFile};
+      export async function listMediaPage(){return {success:true,data:{items:[],total:0,page:1,pageSize:12,hasMore:false}}}
+      export async function searchWorkspace(){return {success:true,data:{posts:[],projects:[],files:[]}}}` }));
   }}]});
   return result.outputFiles[0].text;
 }
@@ -127,10 +129,14 @@ async function check(browser,script,width){
   await button('Undo').click();await button('Redo').click();await live.locator('strong').filter({hasText:'Tiptap'}).waitFor();
   await button('Link').click();await p.getByLabel('Link URL').fill('https://example.org');await button('Apply link').click();
   await live.locator('a[href="https://example.org"]').waitFor();
-  await button('Cover & video').click();await p.getByPlaceholder('YouTube video link').fill('https://example.org/video.mp4');await button('Cover & video').click();
+  await button('Cover & video').click();
+  await p.getByLabel('YouTube video',{exact:true}).fill('https://youtu.be/dQw4w9WgXcQ');
+  await p.getByLabel('LinkedIn video',{exact:true}).fill('https://www.linkedin.com/feed/update/urn:li:activity:7532755492272607232/');
+  await button('Cover & video').click();
   await mode('Markdown').click();assert.match(await raw.inputValue(),/\*\*Tiptap\*\*/);
   await p.evaluate(()=>window.submitted=null);await button('Publish').click();await p.waitForFunction(()=>Boolean(window.submitted));
-  assert.deepEqual(await p.evaluate(()=>[window.submitted.title,window.submitted.published,window.submitted.video]),['My post',true,'https://example.org/video.mp4']);
+  assert.deepEqual(await p.evaluate(()=>[window.submitted.title,window.submitted.published,window.submitted.youtubeVideo,window.submitted.linkedinVideo]),['My post',true,'https://youtu.be/dQw4w9WgXcQ','https://www.linkedin.com/feed/update/urn:li:activity:7532755492272607232/']);
+  assert.equal(await p.evaluate(()=>window.submitted.video),'');
   assert.deepEqual(errors,[]);console.log(width,'Markdown paste, split view, preview, media, draft payload and light theme OK');
   await p.close();
 }
