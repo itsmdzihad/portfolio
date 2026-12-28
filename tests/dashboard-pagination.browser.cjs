@@ -54,7 +54,12 @@ async function bundle(){
       export const useRouter=()=>({push(href){location.assign(href)},replace(href){location.replace(href)}});
       export const signOut=async()=>{};
       function disabled(){throw Error('Writes disabled')}
-      export {disabled as saveSite,disabled as saveEntry,disabled as signFileUpload,disabled as completeFileUpload,disabled as renameFile,disabled as deleteFile};
+      export {disabled as saveSite,disabled as signFileUpload,disabled as completeFileUpload,disabled as renameFile,disabled as deleteFile};
+      export async function saveEntry(kind,payload){
+        await new Promise(resolve=>setTimeout(resolve,40));
+        window.savedPayloads=[...(window.savedPayloads||[]),payload];
+        return {success:true,data:{...payload,_id:payload._id||'pnew',version:payload._id?(payload.version??0)+1:0,createdAt:'2026-01-01T00:00:00.000Z',updatedAt:'2026-01-02T00:00:00.000Z'}};
+      }
       let removed=null;
       function items(){return Array.from({length:20},(_,i)=>({_id:'p'+(i+1),title:'Post '+(i+1),published:true,updatedAt:'2026-01-01T00:00:00.000Z'})).filter(item=>item._id!==removed)}
       function pageOf(list,{page=1,status='all',query='',pageSize=8}={}){
@@ -128,6 +133,46 @@ async function bundle(){
     assert.equal(new URL(page.url()).search,'?page=2');
     assert.deepEqual((await rows())[0],'Post 9');
     console.log('editor back restores page 2 OK');
+
+    await page.goto(base+'/dashboard/posts?page=2');
+    await page.getByText('9–16 of 20').waitFor();
+    await page.getByLabel('Edit Post 10').click();
+    await page.getByRole('heading',{name:'Edit post'}).waitFor();
+    await page.getByLabel('Title').fill('Post 10 updated');
+    await page.getByRole('button',{name:'Save changes'}).click();
+    await page.getByRole('status').filter({hasText:'Published changes saved'}).waitFor();
+    assert.ok(page.url().endsWith('/dashboard/posts/p10'));
+    await page.getByRole('heading',{name:'Edit post'}).waitFor();
+    let saved=await page.evaluate(()=>window.savedPayloads);
+    assert.equal(saved.length,1);
+    assert.equal(saved[0]._id,'p10');assert.equal(saved[0].title,'Post 10 updated');assert.equal(saved[0].published,true);
+    await page.getByRole('button',{name:'Save changes'}).click();
+    await page.waitForFunction(()=>window.savedPayloads.length===2);
+    saved=await page.evaluate(()=>window.savedPayloads);
+    assert.equal(saved[1].version,1);
+    await page.getByRole('button',{name:'Back to list'}).click();
+    await page.getByText('9–16 of 20').waitFor();
+    assert.equal(new URL(page.url()).search,'?page=2');
+    console.log('save stays in editor and back restores page 2 OK');
+
+    await page.goto(base+'/dashboard/posts?page=3');
+    await page.getByText('17–20 of 20').waitFor();
+    await page.getByRole('button',{name:'New post'}).click();
+    await page.getByRole('heading',{name:'New post'}).waitFor();
+    await page.getByLabel('Title').fill('Fresh post');
+    await page.getByRole('button',{name:'Publish'}).click();
+    await page.getByRole('status').filter({hasText:'Published changes saved'}).waitFor();
+    assert.ok(page.url().endsWith('/dashboard/posts/pnew'));
+    await page.getByRole('heading',{name:'Edit post'}).waitFor();
+    saved=await page.evaluate(()=>window.savedPayloads);
+    const created=saved[saved.length-1];
+    assert.equal(created.title,'Fresh post');assert.equal(created.published,true);assert.equal(created._id,undefined);
+    await page.getByRole('button',{name:'Save changes'}).click();
+    await page.waitForFunction(()=>{const p=window.savedPayloads||[];return p.length&&p[p.length-1]._id==='pnew'});
+    await page.getByRole('button',{name:'Back to list'}).click();
+    await page.getByText('17–20 of 20').waitFor();
+    assert.equal(new URL(page.url()).search,'?page=3');
+    console.log('new post save stays in editor and back restores page 3 OK');
 
     await page.goto(base+'/dashboard/posts?page=3');
     await page.getByText('17–20 of 20').waitFor();

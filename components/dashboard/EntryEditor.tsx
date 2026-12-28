@@ -33,17 +33,25 @@ function ProjectFields({value,change}:{value:ProjectInput,change:(p:ProjectInput
  <Button type="button" variant="outline" disabled={links.length>=8} onClick={()=>change({...value,links:[...links,{label:'',url:''}]})}><Plus/>Add link</Button></div>
 }
 export function EntryEditor({kind,entry,onSaved,onClose,...library}:Props){
- const [value,set]=useState<PostInput|ProjectInput>(()=>initialValue(kind,entry));
+ const [baseline,setBaseline]=useState<PostInput|ProjectInput>(()=>initialValue(kind,entry));
+ const [value,set]=useState<PostInput|ProjectInput>(baseline);
+ const [current,setCurrent]=useState<Entry|undefined>(entry);
  const [error,setError]=useState('');const [busy,lock]=useState(false);
  const [leave,setLeave]=useState(false);
  const [picker,pick]=useState<'cover'|'inline'|'video'|null>(null);
  const insertImage=useRef<((src:string,name:string)=>void)|null>(null);
- const initial=useRef(value);const dirty=initial.current!==value;
+ const dirty=baseline!==value;
  useEffect(()=>{if(!dirty)return;function warn(event:BeforeUnloadEvent){event.preventDefault();event.returnValue=true}window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn)},[dirty]);
  async function submit(published:boolean){
  if('body' in value&&value.body.length>100000){setError('Shorten your post to 100,000 characters before saving.');return}
  lock(true);setError('');
- try{const result=await saveEntry(kind,{...value,published});if(!result.success)setError(result.message);else onSaved(result.data)}catch{setError('Unable to save. Your changes are still here.')}finally{lock(false)}
+ try{
+  const result=await saveEntry(kind,{...value,published});
+  if(!result.success){setError(result.message);return}
+  const savedValue=initialValue(kind,result.data);
+  set(savedValue);setBaseline(savedValue);setCurrent(result.data);
+  onSaved(result.data);
+ }catch{setError('Unable to save. Your changes are still here.')}finally{lock(false)}
  }
  const media=<>
  <div className="space-y-3"><p className="font-medium">Cover image</p>{value.cover&&<><img className="rounded-md w-full max-h-40 object-contain bg-muted" src={value.cover} alt={value.alt}/><Input aria-label="Cover description" placeholder="Describe this image" value={value.alt} maxLength={240} onChange={e=>set({...value,alt:e.target.value})}/></>}
@@ -60,8 +68,8 @@ export function EntryEditor({kind,entry,onSaved,onClose,...library}:Props){
  </>;
  return <>
  <form onSubmit={e=>{e.preventDefault();submit((e.nativeEvent as SubmitEvent).submitter?.getAttribute('value')==='publish')}}>
- <fieldset disabled={busy} aria-busy={busy||undefined} className="min-w-0 space-y-6"><div className="flex flex-wrap justify-between items-center gap-4"><div className="flex gap-3 items-center"><Button type="button" variant="outline" size="icon" aria-label="Back to list" onClick={()=>{if(dirty)setLeave(true);else onClose()}}><ArrowLeft/></Button><h1 className="font-semibold text-2xl tracking-tight">{entry?'Edit':'New'} {kind}</h1></div>
- <div className="flex gap-2"><Button variant="outline" type="submit" value="draft">{entry?.published?'Move to drafts':'Save draft'}</Button><Button type="submit" value="publish" aria-busy={busy||undefined}>{busy?<Spinner size={15}/>:<Send/>}{busy?'Saving…':entry?.published?'Save changes':'Publish'}</Button></div></div>
+ <fieldset disabled={busy} aria-busy={busy||undefined} className="min-w-0 space-y-6"><div className="flex flex-wrap justify-between items-center gap-4"><div className="flex gap-3 items-center"><Button type="button" variant="outline" size="icon" aria-label="Back to list" onClick={()=>{if(dirty)setLeave(true);else onClose()}}><ArrowLeft/></Button><h1 className="font-semibold text-2xl tracking-tight">{current?'Edit':'New'} {kind}</h1></div>
+ <div className="flex gap-2"><Button variant="outline" type="submit" value="draft">{current?.published?'Move to drafts':'Save draft'}</Button><Button type="submit" value="publish" aria-busy={busy||undefined}>{busy?<Spinner size={15}/>:<Send/>}{busy?'Saving…':current?.published?'Save changes':'Publish'}</Button></div></div>
  {error&&<p role="alert" className="text-destructive">{error}</p>}
  {'body' in value?<Suspense fallback={<PanelSkeleton panel="editor"/>}>
    <PostWriter post={value} change={set} busy={busy} media={media} chooseImage={insert=>{insertImage.current=insert;pick('inline')}}/>

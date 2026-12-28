@@ -75,6 +75,7 @@ function ListSkeleton({label}:{label:string}){
 }
 export default function Dashboard({initialPosts,initialProjects,initialFiles,initialSite,initialSection:section='overview',initialPortfolioSection,initialEditor:editor,initialFilter='all',initialQuery='',initialMediaFile='',initialNotice='',initialPage=0,initialPostsTotal,initialProjectsTotal,initialMediaTotal,initialCounts,initialDraftPosts,initialDraftProjects,navigate=href=>window.location.assign(href)}:Props & {navigate?:(href:string)=>void}){
  const [portfolioDirty,setPortfolioDirty]=useState(false);
+ const [editorEntry,setEditorEntry]=useState<Entry|undefined>(editor?.entry);
  const [site,setSite]=useState(initialSite);
  const [portfolioSection,setPortfolioSection]=useState<string|undefined>(initialPortfolioSection);
  const [posts,setPosts]=useState(initialPosts);
@@ -279,8 +280,12 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
  };
  function saved(item:Entry){
   const next:Kind='body' in item?'post':'project';
+  setEditorEntry(item);
+  if(editor&&!editor.entry){
+   const href=editorPath(next,item);
+   if(window.location.pathname!==href)window.history.replaceState(window.history.state,'',href);
+  }
   toast({title:item.published?'Published changes saved':'Draft saved',description:`“${item.title}” ${item.published?'is live on your blog.':'was saved as a draft.'}`,tone:'success'});
-  navigate(returnUrl(next));
  }
  function clearFilters(){search('');setDebouncedQuery('');setFilter('all');go(0);setListError('');}
  async function confirmDelete(){
@@ -318,7 +323,7 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
  <Separator className="my-5"/><Button asChild variant="ghost" className="justify-start gap-3 text-muted-foreground"><a target="_blank" href="/" rel="noreferrer"><Globe2/>View portfolio<ArrowUpRight className="ml-auto"/></a></Button><Button asChild variant="ghost" className="justify-start gap-3 text-muted-foreground"><a href="/blog" target="_blank" rel="noreferrer"><FileText/>View blog<ArrowUpRight className="ml-auto"/></a></Button>
  <div className="mt-auto pt-8"><Separator/><div className="pt-5 flex items-center gap-2"><img alt="" className="rounded-full size-9 bg-slate-100 object-cover" src="/assets/avatar-hero.png"/><div className="flex-1"><p className="font-medium">Md Zihad</p><p className="text-xs text-muted-foreground">Owner</p></div><Button aria-label="Sign out" title="Sign out" variant="ghost" size="icon" onClick={requestSignOut}><LogOut/></Button></div></div></div>;
  return <div className="lg:grid lg:grid-cols-[235px_minmax(0,1fr)] min-h-dvh"><aside className="hidden lg:block border-r bg-card h-dvh sticky top-0 overflow-auto">{side}</aside>
- <div className="min-w-0"><header className="flex items-center gap-3 bg-card border-b px-4 sm:px-8 h-16 text-sm"><Sheet open={menu} onOpenChange={setMenu}><SheetTrigger asChild><Button className="lg:hidden" size="icon" variant="ghost" aria-label="Open navigation"><Menu/></Button></SheetTrigger><SheetContent side="left" aria-describedby={undefined} className="max-w-72"><SheetTitle className="sr-only">Navigation</SheetTitle>{side}</SheetContent></Sheet><span className="hidden sm:inline text-muted-foreground">Dashboard</span><ChevronRight className="hidden sm:block size-3 text-muted-foreground"/>{editor?`${editor.entry?'Edit':'New'} ${editor.kind}`:section==='portfolio'&&site?.groups.find(g=>g.id===activePortfolio)?.label||title}
+ <div className="min-w-0"><header className="flex items-center gap-3 bg-card border-b px-4 sm:px-8 h-16 text-sm"><Sheet open={menu} onOpenChange={setMenu}><SheetTrigger asChild><Button className="lg:hidden" size="icon" variant="ghost" aria-label="Open navigation"><Menu/></Button></SheetTrigger><SheetContent side="left" aria-describedby={undefined} className="max-w-72"><SheetTitle className="sr-only">Navigation</SheetTitle>{side}</SheetContent></Sheet><span className="hidden sm:inline text-muted-foreground">Dashboard</span><ChevronRight className="hidden sm:block size-3 text-muted-foreground"/>{editor?`${editorEntry?'Edit':'New'} ${editor.kind}`:section==='portfolio'&&site?.groups.find(g=>g.id===activePortfolio)?.label||title}
  <WorkspaceSearch {...studio}/></header>
  <main className="mx-auto max-w-6xl px-4 sm:px-8 py-7 sm:py-10 space-y-6">
  {section==='portfolio'?initialSite&&'version' in initialSite&&<Suspense fallback={<PanelSkeleton panel="portfolio"/>}>
