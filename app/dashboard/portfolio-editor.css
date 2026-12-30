@@ -5,7 +5,7 @@
 .focus-actions [role=status] {margin-right:6px}
 .focus-tools .focus-mobile {display:none}
 .focus-section {font-size:clamp(18px,2vw,24px);font-weight:600;letter-spacing:-.035em;min-width:0;max-width:100%;padding:4px 8px 4px 0;cursor:pointer;text-overflow:ellipsis}
-.focus-section option,.focus-section optgroup,.focus-items select {font-size:14px;letter-spacing:0;color:var(--color-foreground);background:var(--color-card)}
+.focus-section option,.focus-section optgroup {font-size:14px;letter-spacing:0;color:var(--color-foreground);background:var(--color-card)}
 .focus-layout {display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start;gap:clamp(16px,2vw,28px)}
 .focus-card,.focus-preview {min-width:0;border:1px solid var(--color-border);border-radius:14px;background:var(--color-card)}
 .focus-preview {position:sticky;top:84px;overflow:hidden}
@@ -17,7 +17,7 @@
 .focus-heading button[aria-label="Hide section"] {color:var(--color-emerald-800)}
 .focus-fields {display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:20px}
 .focus-fields label {font-size:13px;font-weight:500;letter-spacing:0}
-.focus-fields input,.focus-fields textarea,.focus-items select {background:var(--color-background);box-shadow:none;border:1px solid var(--color-input);border-radius:8px;min-height:40px;font-size:14px}
+.focus-fields input,.focus-fields textarea {background:var(--color-background);box-shadow:none;border:1px solid var(--color-input);border-radius:8px;min-height:40px;font-size:14px}
 .focus-fields textarea {resize:vertical;line-height:1.55;min-height:80px}
 .focus-fields input:focus,.focus-fields textarea:focus {border-color:var(--color-ring)}
 .focus-fields img {width:76px;height:68px;border-radius:10px}
@@ -28,9 +28,33 @@
 .focus-advanced {border-top:1px solid var(--color-border);padding-top:14px;color:var(--color-muted-foreground);font-size:13px}
 .focus-advanced input {color:var(--color-foreground)}
 .focus-layout summary {cursor:pointer;line-height:1.6}
-.focus-items {padding:16px 20px 0;gap:6px}
-.focus-items select {padding:0 10px;min-width:0;flex:1;text-overflow:ellipsis}
-.focus-items>p {flex:1;color:var(--color-muted-foreground)}
+.focus-heading h2 span {margin-inline:5px;color:var(--color-muted-foreground);font-weight:400}
+.focus-items {padding:12px 16px 0 20px;gap:4px}
+.focus-items h3 {flex:1;color:var(--color-muted-foreground);font-size:13px;font-weight:500}
+.focus-items+.focus-fields {padding-top:10px}
+.entry-collection {padding:16px 19px 18px;min-width:0;border-bottom:1px solid var(--color-border)}
+.entry-collection:last-child {border-bottom:0}
+.entry-collection-bar {display:flex;align-items:center;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+.entry-collection-bar h3 {font-size:15px;font-weight:600;letter-spacing:-.025em;flex:1;overflow-wrap:anywhere;min-width:min(115px,100%)}
+.entry-collection-bar h3 span {display:inline-block;font-size:11px;vertical-align:middle;color:var(--color-muted-foreground);background:var(--color-muted);padding:1px 7px;border-radius:15px;margin-left:3px;letter-spacing:0}
+.entry-collection-bar [data-variant=outline] {font-size:12px;border-radius:8px;color:var(--color-primary);border-color:var(--color-border)}
+.entry-list {display:grid;grid-template-columns:minmax(0,1fr);gap:4px;position:relative;max-height:202px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--color-input) transparent}
+.entry-list>p {font-size:13px;color:var(--color-muted-foreground);padding:10px 0}
+.entry-list button {display:flex;gap:11px;align-items:center;text-align:left;min-height:56px;padding:9px 11px;border-radius:10px;border:1px solid transparent;color:var(--color-muted-foreground)}
+.entry-list button:hover {background:var(--color-muted)}
+.entry-list button[aria-pressed=true] {background:color-mix(in srgb,var(--color-primary) 9%,var(--color-card));border-color:color-mix(in srgb,var(--color-primary) 40%,var(--color-border));color:var(--color-primary)}
+.focus-layout .entry-list button:focus-visible {outline-offset:-2px}
+.entry-list img,.entry-icon {width:34px;height:34px;border-radius:9px;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--color-muted);color:var(--color-muted-foreground);font-size:12px}
+.entry-list button[aria-pressed=true] .entry-icon {background:var(--color-card);color:var(--color-primary)}
+.entry-caption {flex:1;min-width:0;line-height:1.5}
+.entry-caption strong,.entry-caption small {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block}
+.entry-caption strong {font-size:13px;font-weight:550;color:var(--color-foreground)}
+.entry-caption small {font-size:12px;color:var(--color-muted-foreground)}
+@keyframes studio-entry-in {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .focus-card,.focus-fields {animation:studio-entry-in .18s ease-out!important}
+ .entry-list button {transition:background-color .14s,border-color .14s!important}
+}
 .focus-more {position:relative}
 .focus-more summary {display:grid;place-items:center;width:36px;height:36px;border-radius:8px;list-style:none}
 .focus-more summary:hover,.focus-more[open] summary {background:var(--color-muted)}
@@ -58,6 +82,10 @@
  .focus-tools .focus-mobile {margin-right:auto}
  .focus-fields {padding:16px;gap:16px}
  .focus-items {padding:12px 14px 0}
+ .entry-collection {padding:12px}
+ .entry-list {max-height:182px}
+ .entry-list button {gap:8px;padding:8px}
+ .entry-collection-bar [data-variant=outline] {padding-inline:8px;gap:4px}
  .focus-more summary,.focus-layout summary,.focus-layout button,.focus-layout select {min-height:44px}
  .focus-fields input,.focus-fields textarea {font-size:16px;min-height:44px}
  .focus-link {grid-template-columns:minmax(0,1fr);padding-bottom:16px;border-bottom:1px solid var(--color-border)}

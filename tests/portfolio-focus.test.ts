@@ -4,7 +4,7 @@ import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {PortfolioEditor,editGroup} from '@/components/dashboard/PortfolioEditor';
 import {defaults,findGroup,renderSection} from '@/modules/site/templates';
-import {validateSite} from '@/modules/site/site.validation';
+import {restoreSiteDraft,validateSite} from '@/modules/site/site.validation';
 
 function view(id:string){
  const site=defaults();site.groups.sort((a,b)=>Number(b.id===id)-Number(a.id===id));
@@ -14,8 +14,34 @@ test('portfolio focuses one credential with a live preview and one set of item t
  const html=view('credentials');
  assert.ok(html.includes('Live preview'));
  assert.equal(html.match(/aria-label="Duplicate item/g)?.length,1);
- assert.ok(html.includes('Select item'));
+ assert.ok(html.includes('aria-label="Certificate cards entries"'));
+ assert.ok(!html.includes('aria-label="Select item"'));
  assert.ok(!html.includes('aria-label="Portfolio sections"'));
+});
+test('experience shows both lists and one-click creation without a template prompt',()=>{
+ const html=view('experience');
+ for(const text of ['Employment entries','Education entries','Programming Hero','Daffodil International','Add job','Add education'])assert.ok(html.includes(text),text);
+ for(const id of ['jobs','education']){
+  const site=defaults(),original=findGroup(site,id);
+  const group=editGroup(original,{type:'create',index:0});
+  assert.equal(group.rows.length,original.rows.length+1);
+  assert.ok(group.rows.at(-1)!.fields.every(field=>field.value===''));
+  assert.ok(original.templates[0].fields[0].value);
+  assert.ok(!view(id).includes('Starting template'));
+ }
+});
+test('draft recovery accepts unfinished fields, not stale data or untrusted layouts',()=>{
+ const saved=defaults(),draft=structuredClone(saved);
+ const field=findGroup(draft,'links').rows[0].fields[0];
+ field.value='';field.kind='text';
+ const restored=restoreSiteDraft(draft,saved);
+ assert.equal(findGroup(restored,'links').rows[0].fields[0].kind,'url');
+ assert.equal(findGroup(restored,'links').rows[0].fields[0].value,'');
+ assert.ok(findGroup(saved,'links').rows[0].fields[0].value);
+ assert.throws(()=>validateSite(restored));
+ assert.throws(()=>restoreSiteDraft({...draft,version:99},saved));
+ findGroup(draft,'links').rows[0].template=99;
+ assert.throws(()=>restoreSiteDraft(draft,saved));
 });
 test('short fields use inputs, image paths stay in disclosure controls',()=>{
  const html=view('hero');

@@ -14,8 +14,8 @@ async function bundle() {
       const root=createRoot(document.getElementById('test'));
       let count=0;
       window.actions=[];
-      window.openStudio=(section,editing=false)=>root.render(<Dashboard key={++count}
-        initialSection={section} initialSite={defaults()} initialPortfolioSection="credentials"
+      window.openStudio=(section,editing=false,part='credentials')=>root.render(<Dashboard key={++count}
+        initialSection={section} initialSite={defaults()} initialPortfolioSection={part}
         initialEditor={editing?{kind:section}:undefined} navigate={href=>window.actions.push(href)}
         initialPosts={[{_id:'one',title:'My post',video:'',youtubeVideo:'',linkedinVideo:'',updatedAt:'2026-02-01'}]} initialProjects={[]}
         initialFiles={[{kind:'image',_id:'two',format:'png',name:'Photo',bytes:1024}]} />);
@@ -47,13 +47,15 @@ async function check(browser,script,width) {
   await page.route('**/api/**',r=>r.abort());
   await page.setContent(`<html data-theme="dark"><head>${styles.map(href=>`<link rel="stylesheet" href="${href}">`).join('')}</head><body><div id="test"></div></body></html>`);
   await page.evaluate(()=>window.process={env:{}});
-  if(process.env.STUDIO_SOURCE)await page.addStyleTag({path:'app/dashboard/workspace.css'});
+  if(process.env.STUDIO_SOURCE)for(const name of ['workspace','portfolio-editor'])await page.addStyleTag({path:`app/dashboard/${name}.css`});
   await page.addScriptTag({content:script});
   const button=name=>page.getByRole('button',{name,exact:true});
   const modal=page.getByRole('alertdialog');
   const actions=()=>page.evaluate(()=>window.actions);
   const screenshot=async name=>{
-    if(process.env.STUDIO_SHOTS)await page.screenshot({path:path.join(process.env.STUDIO_SHOTS,`${name}-${width}.png`)});
+    if(!process.env.STUDIO_SHOTS)return;
+    await page.evaluate(()=>Promise.allSettled(document.getAnimations().map(animation=>animation.finished)));
+    await page.screenshot({path:path.join(process.env.STUDIO_SHOTS,`${name}-${width}.png`)});
   };
   async function checkAlert(title){
     assert.deepEqual(errors,[]);
@@ -63,7 +65,7 @@ async function check(browser,script,width) {
     assert(await modal.evaluate(el=>el.scrollWidth<=el.clientWidth && el.getBoundingClientRect().right<=innerWidth));
   }
   await page.evaluate(()=>window.openStudio('portfolio'));
-  const items=page.getByLabel('Select item').locator('option');
+  const items=page.getByRole('group',{name:'Certificate cards entries'}).getByRole('button');
   await items.first().waitFor({state:'attached'});
   const count=await items.count();
   async function remove(){
@@ -91,7 +93,66 @@ async function check(browser,script,width) {
   assert.deepEqual(await actions(),[]);
   assert.deepEqual(errors,[]);
   console.log(width,'portfolio removal and discard: cancel, Escape and confirm OK');
+  await page.evaluate(()=>window.openStudio('portfolio',false,'experience'));
+  await button('Add job').waitFor();
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await screenshot('experience');
+  const section=page.getByLabel('Select section');
+  const organization=page.getByLabel('Organization',{exact:true});
+  await button('Add job').click();
+  await organization.waitFor();
+  assert.equal(await organization.inputValue(),'');
+  assert.equal(await organization.evaluate(el=>el===document.activeElement),true);
+  assert.equal(await section.inputValue(),'jobs');
+  await organization.fill('Studio draft');
+  await page.getByLabel('Title',{exact:true}).fill('Engineer');
+  await screenshot('employment');
+  if(width<820)await button('Preview').click();
+  await page.frameLocator('iframe').getByText('Studio draft').waitFor();
+  if(width<820)await button('Edit').click();
+  await section.selectOption('education');
+  await button('Add education').click();
+  await organization.fill('Studio academy');
+  await section.selectOption('jobs');
+  assert.equal(await organization.inputValue(),'Studio draft');
+  await page.evaluate(()=>window.openStudio('portfolio',false,'education'));
+  await page.getByRole('button',{name:/Studio academy/}).waitFor();
+  assert.equal(await organization.inputValue(),'Studio academy');
+  await section.selectOption('jobs');
+  assert.equal(await organization.inputValue(),'Studio draft');
+  if(width<1024)await button('Open navigation').click();
+  const nav=page.getByRole('navigation');
+  await nav.getByText('Showcase',{exact:true}).click();
+  await nav.getByRole('link',{name:'Case studies'}).waitFor();
+  await screenshot('sidebar');
+  const sidebar=page.locator('aside:visible, [data-slot="sheet-content"]:visible').filter({has:nav});
+  const metrics=await sidebar.evaluate(el=>{
+    const style=getComputedStyle(el);
+    return {scrollbar:style.scrollbarWidth,overflow:style.overflowY,extra:el.scrollHeight-el.clientHeight,
+      gutter:el.offsetWidth-el.clientWidth-parseFloat(style.borderRightWidth)-parseFloat(style.borderLeftWidth)};
+  });
+  console.log(width,'expanded navigation',metrics);
+  assert.ok(metrics.extra>0);
+  assert.equal(metrics.overflow,'auto');
+  assert.equal(metrics.gutter,0);
+  assert.equal(metrics.scrollbar,'none');
+  await nav.hover({position:{x:12,y:14}});
+  await page.mouse.wheel(0,120);
+  await page.waitForFunction(el=>el.scrollTop>0,await sidebar.elementHandle());
+  await nav.getByRole('link',{name:'Education',exact:true}).click();
+  await button('Add education').waitFor();
+  assert.equal(await organization.inputValue(),'Studio academy');
+  await page.goBack();
+  await page.getByRole('button',{name:/Studio draft/}).waitFor();
+  assert.equal(await organization.inputValue(),'Studio draft');
+  await button('Discard').click();await button('Discard changes').click();
+  await page.evaluate(()=>window.openStudio('portfolio',false,'jobs'));
+  await button('Add job').waitFor();
+  assert.equal(await page.getByRole('button',{name:/Studio draft/}).count(),0);
+  assert.deepEqual(errors,[]);
+  console.log(width,'job and education: create, preview, switch, restore, Back, discard OK');
   await page.evaluate(()=>window.openStudio('project',true));
+  await page.getByRole('heading',{name:'New project'}).waitFor();
   const title=page.getByLabel('Title',{exact:true});
   await title.fill('Unsaved project');
   await button('Back to list').click();
@@ -126,6 +187,6 @@ async function check(browser,script,width) {
 
 (async()=>{
   const script=await bundle();
-  const browser=await chromium.launch({channel:'chrome'});
+  const browser=await chromium.launch({channel:'chrome',ignoreDefaultArgs:['--hide-scrollbars']});
   try{for(const width of [1440,390])await check(browser,script,width)}finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

@@ -6,6 +6,9 @@ import {siteService} from '@/modules/site/site.service';
 import {saveSite} from '@/actions/dashboard';
 import {Media} from '@/modules/media/media.model';
 import {mediaService} from '@/modules/media/media.service';
+import {findGroup,renderSection} from '@/modules/site/templates';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {editGroup} from '@/components/dashboard/PortfolioEditor';
 process.env.DB_URL='mongodb://127.0.0.1:27017';
 process.env.DB_NAME='portfolio_test_'+randomUUID();
 test('owner site save validates links, protects images and rejects stale writes',async t=>{
@@ -16,7 +19,16 @@ test('owner site save validates links, protects images and rejects stale writes'
  const id=randomUUID();await Media.create({_id:id,name:'Test',kind:'image',publicId:id});
  site.groups[0].rows[0].fields.find(f=>f.kind==='image')!.value='/api/media/'+id;
  site.groups[0].rows[0].fields[0].value='বাংলা';
+ const jobs=findGroup(site,'jobs');
+ const updated=editGroup(jobs,{type:'create',index:0});
+ assert.equal(updated.rows.length,jobs.rows.length+1);
+ const job=updated.rows.at(-1)!;
+ job.fields[0].value='New studio';job.fields[1].value='Lead engineer';
+ site.groups[site.groups.indexOf(jobs)]=updated;
  await siteService.save(site);assert.equal((await siteService.read()).groups[0].rows[0].fields[0].value,'বাংলা');
+ const persisted=await siteService.read();
+ assert.deepEqual(findGroup(persisted,'jobs').rows,updated.rows);
+ assert.match(renderToStaticMarkup(renderSection('experience',persisted)),/Lead engineer/);
  assert.equal(await mediaService.isPublic(id),true);await assert.rejects(siteService.save(site));
  const hidden=await siteService.read();hidden.groups[0].hidden=true;await siteService.save(hidden);
  assert.equal(await mediaService.isPublic(id),false);await assert.rejects(mediaService.remove(id),/in use/);

@@ -1,5 +1,5 @@
 "use client";
-import { lazy, Suspense, useEffect, useId, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -9,6 +9,7 @@ import {
   Eye,
   EyeOff,
   Images,
+  Layers,
   Plus,
   Save,
   Search,
@@ -22,6 +23,10 @@ import { PanelSkeleton } from "@/components/Loading";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SectionPreview } from './SectionPreview';
 import { FieldLayout } from './FieldLayout';
+import { PortfolioEntries, childSections, rowName } from './PortfolioEntries';
+import type { SectionStatus } from './PortfolioNav';
+import { readSession, storeSession, type Positions } from './portfolio-session';
+import { restoreSiteDraft } from '@/modules/site/site.validation';
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -34,14 +39,14 @@ import {
 } from "@/components/ui/dialog";
 import { mediaUrl } from "@/modules/content/content.validation";
 import type { Asset } from "@/modules/media/media.model";
-import type { Site, Group, Row, Field } from "@/modules/site/types";
+import type { Site, Group, Field } from "@/modules/site/types";
 import { imageSource } from "@/modules/site/templates";
 import { grouped } from "@/modules/site/categories";
 const MediaLibrary = lazy(() => import("./MediaLibrary").then((m) => ({ default: m.MediaLibrary })));
 type Change =
   | { type: "field"; index: number; field: number; value: string }
   | { type: "visibility"; index: number }
-  | { type: "duplicate" | "add" | "up" | "down" | "remove"; index: number };
+  | { type: "duplicate" | "add" | "create" | "up" | "down" | "remove"; index: number };
 export function editGroup(group: Group, change: Change): Group {
   const rows = group.rows.slice();
   const { index } = change;
@@ -58,6 +63,11 @@ export function editGroup(group: Group, change: Change): Group {
     if (rows[index]) rows[index] = { ...rows[index], hidden: !rows[index].hidden };
   } else if (group.repeatable) {
     switch (change.type) {
+      case "create": {
+        const base = group.templates[index];
+        rows.push({template:base.template, fields:base.fields.map(field=>({...field,value:''}))});
+        break;
+      }
       case "add":
         rows.push(structuredClone(group.templates[index]));
         break;
@@ -143,13 +153,14 @@ function FieldEditor({
       {image ? (
         <details className="focus-url">
           <summary>Image URL</summary>
-          <Input id={id} type="text" inputMode="url" value={value} onChange={e=>update(e.target.value)} placeholder="/assets/image.jpg or https://…"/>
+          <Input id={id} type="text" inputMode="url" maxLength={5000} value={value} onChange={e=>update(e.target.value)} placeholder="/assets/image.jpg or https://…"/>
         </details>
       ) : kind === "text" && /description|detail|biography|heading/i.test(label) ? (
         <Textarea
           className="min-h-10 max-h-64"
           id={id}
           rows={3}
+          maxLength={5000}
           value={value}
           onChange={(e) => update(e.target.value)}
         />
@@ -159,6 +170,7 @@ function FieldEditor({
           type={kind === "email" ? "email" : "text"}
           inputMode={kind === "email" ? "email" : kind === 'url' ? 'url' : 'text'}
           spellCheck={kind==='text'}
+          maxLength={5000}
           value={value}
           onChange={(e) => update(e.target.value)}
         />
@@ -189,16 +201,7 @@ function FieldEditor({
     </div>
   );
 }
-function rowName(row: Row) {
-  return (
-    row.fields
-      .find((f) => f.kind === "text" && f.value.trim())
-      ?.value.slice(0, 55) ||
-    row.fields[0]?.label ||
-    "Item"
-  );
-}
-function AddItem({
+function AddFromTemplate({
   group,
   add,
 }: {
@@ -209,8 +212,8 @@ function AddItem({
   const [open,setOpen]=useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button variant="outline" size="sm"><Plus/>Add item</Button></DialogTrigger>
-      <DialogContent><DialogTitle>Add item</DialogTitle>
+      <DialogTrigger asChild><Button variant="ghost" size="icon-sm" disabled={group.rows.length>=60} aria-label="Add from template" title="Add from template"><Layers/></Button></DialogTrigger>
+      <DialogContent><DialogTitle>Add from template</DialogTitle>
       <DialogDescription>Start with an existing layout, then replace the sample content.</DialogDescription>
       {group.templates.length > 1 && (
         <select
@@ -243,6 +246,7 @@ type Props = {
   section?: string;
   onSectionChange?: (id: string) => void;
   onSaved?: (site:Site)=>void;
+  onStatus?: (status:Record<string,SectionStatus>)=>void;
   initialSite: Site;
   files?: Asset[];
   active?: boolean;
@@ -253,6 +257,7 @@ export function PortfolioEditor({
   section,
   onSectionChange,
   onSaved,
+  onStatus,
   initialSite,
   active = true,
   onDirty,
@@ -261,7 +266,12 @@ export function PortfolioEditor({
   const [draft, setDraft] = useState(initialSite);
   const [query, search] = useState("");
   const [selected, select] = useState(section ?? initialSite.groups[0]?.id);
-  const [expanded,expand]=useState(0);
+  const [positions,setPositions]=useState<Positions>({});
+  const [ready,setReady]=useState(false);
+  const [local,setLocal]=useState(false);
+  const form=useRef<HTMLFieldSetElement>(null);
+  const focusNew=useRef(false);
+  function expand(index:number,id=selected){setPositions(prev=>({...prev,[id]:index}))}
   const [picker,setPicker]=useState(false);
   const [preview,setPreview]=useState(false);
   const [decision,setDecision]=useState<'discard'|'remove'|null>(null);
@@ -269,15 +279,45 @@ export function PortfolioEditor({
     setDecision(null);
     const next=section??draft.groups[0]?.id;
     if(next&&draft.groups.some(g=>g.id===next)&&next!==selected){
-      select(next);search("");expand(0);setPicker(false);setPreview(false);
+      select(next);search("");setPicker(false);setPreview(false);
     }
   },[section]);
-  useEffect(()=>{if(target){select(target.id);search("");expand(0);setPreview(false)}},[target]);
+  useEffect(()=>{if(target){select(target.id);search("");setPreview(false)}},[target]);
   const [busy, lock] = useState(false);
   const [error, setError] = useState("");
-  const dirty =
-    draft !== saved &&
-    JSON.stringify(draft.groups) !== JSON.stringify(saved.groups);
+  const groups=draft.groups;
+  const changed=groups.filter((group,i)=>group!==saved.groups[i]&&JSON.stringify(group)!==JSON.stringify(saved.groups[i]));
+  const dirty=changed.length>0;
+  const current=groups.find(g=>g.id===selected)??groups[0];
+  const index=Math.min(positions[current?.id]??0,Math.max(0,(current?.rows.length??0)-1));
+  const status=JSON.stringify(Object.fromEntries(groups.map(g=>[g.id,{
+    changed:changed.includes(g),hidden:g.hidden,count:g.repeatable?g.rows.length:undefined,
+  }])));
+  useEffect(()=>{onStatus?.(JSON.parse(status))},[onStatus,status]);
+  useEffect(()=>{
+    try{
+      const session=readSession(initialSite);
+      if(session){
+        if(session.draft){
+          setDraft(restoreSiteDraft(session.draft,initialSite));
+          toast({title:'Draft restored',description:'Your changes are not public yet.',tone:'info'});
+        }
+        setPositions(session.positions);
+      }
+    }catch{setError('Could not restore this tab’s draft. Showing the published version.')}
+    setReady(true);
+  },[initialSite]);
+  useEffect(()=>{
+    if(!ready)return;
+    try{storeSession(draft,positions,dirty);setLocal(true)}catch{setLocal(false)}
+  },[ready,draft,positions,dirty]);
+  useEffect(()=>{
+    if(!focusNew.current)return;
+    focusNew.current=false;
+    const first=form.current?.querySelector<HTMLElement>('.focus-fields :is(input,textarea):not(details *),.focus-fields button[data-slot=button]');
+    first?.focus({preventScroll:true});
+    first?.scrollIntoView({block:'nearest'});
+  },[current?.id,index,current?.rows.length]);
   useEffect(() => {
     onDirty(dirty);
     if (!dirty) return;
@@ -288,16 +328,12 @@ export function PortfolioEditor({
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty, onDirty]);
-  if (!active) return null;
-  const groups = draft.groups;
+  if (!active||!current) return null;
   const families=grouped(groups);
-  const current = groups.find((g) => g.id === selected) ?? groups[0];
   const matches=matchingGroups(groups,query);
-  const index=Math.min(expanded,Math.max(0,current.rows.length-1));
   const row=current.rows[index];
-  const changed=groups.filter((group,i)=>group!==saved.groups[i]&&JSON.stringify(group)!==JSON.stringify(saved.groups[i]));
-  function choose(id: string) {
-    expand(0);
+  function choose(id: string,item?:number) {
+    if(item!==undefined)expand(item,id);
     setPicker(false);search('');setPreview(false);
     select(id);
     onSectionChange?.(id);
@@ -319,13 +355,32 @@ export function PortfolioEditor({
     if(action.type==='up'||action.type==='down')expand(action.index+(action.type==='up'?-1:1));
     update(editGroup(current, action));
   }
+  function entries(group:Group){
+    const here=group.id===current.id;
+    return <PortfolioEntries key={group.id} group={group} active={here?index:undefined}
+      select={i=>here?expand(i):choose(group.id,i)}
+      create={()=>{
+        focusNew.current=true;
+        update(editGroup(group,{type:'create',index:0}));
+        choose(group.id,group.rows.length);
+      }}>
+      {here&&group.templates.length>1&&!['jobs','education'].includes(group.id)&&
+        <AddFromTemplate group={group} add={index=>change({type:'add',index})}/>}
+    </PortfolioEntries>;
+  }
   function discard() {
     setDecision(null);
     setDraft(saved);
+    setPositions({});
     setError("");
     toast({ title: "Changes discarded", tone: "info" });
   }
   async function save() {
+    for(const group of groups){
+      if(!group.repeatable||!changed.includes(group))continue;
+      const empty=group.rows.findIndex(row=>!row.fields.some(field=>field.value.trim()));
+      if(empty!==-1){choose(group.id,empty);setError(`Fill in or remove the empty entry in ${group.label} before saving.`);return}
+    }
     lock(true);
     setError("");
     try {
@@ -377,9 +432,9 @@ export function PortfolioEditor({
                   {!matches.length&&<p>No matching sections.</p>}
                   {grouped(matches).map(([name,items])=><div key={name}><p className="studio-kicker">{name}</p>
                     {items.map(g=><Button variant="ghost" key={g.id} className="justify-start w-full" onClick={()=>{
-                      choose(g.id);
-                      const n=g.rows.findIndex(r=>r.fields.some(f=>f.value.toLowerCase().includes(query.trim().toLowerCase())));
-                      if(n>=0)expand(n);
+                      const term=query.trim().toLowerCase();
+                      const n=term?g.rows.findIndex(r=>r.fields.some(f=>f.value.toLowerCase().includes(term))):-1;
+                      choose(g.id,n>=0?n:undefined);
                     }}>{g.label}{changed.includes(g)&&' •'}{current===g&&<Check className="ml-auto"/>}</Button>)}
                   </div>)}
                 </div>
@@ -388,7 +443,7 @@ export function PortfolioEditor({
           </div>
           <div className="focus-actions">
             <Button className="focus-mobile" variant="outline" onClick={()=>setPreview(!preview)}>{preview?'Edit':'Preview'}</Button>
-            <span role="status" className="text-xs text-muted-foreground">{busy?<span className="studio-loading-status inline-flex"><Spinner size={13}/>Saving…</span>:dirty?`${changed.length} changed`:'Saved'}</span>
+            <span role="status" className="text-xs text-muted-foreground">{busy?<span className="studio-loading-status inline-flex"><Spinner size={13}/>Saving…</span>:dirty?local?'Draft in this tab':'Unsaved':'Saved'}</span>
             {dirty&&<Button variant="ghost" disabled={busy} onClick={()=>setDecision('discard')}>Discard</Button>}
             <Button disabled={!dirty||busy} aria-busy={busy||undefined} onClick={save} title="Publish all changes">{busy?<Spinner size={15}/>:<Save/>}Save changes</Button>
           </div>
@@ -396,19 +451,21 @@ export function PortfolioEditor({
         {error&&<p role="alert" className="mt-2 text-destructive">{error}</p>}
       </div>
       <div className="focus-layout" data-show={preview?'preview':'edit'}>
-          <fieldset disabled={busy} key={current.id} className="focus-card">
+          <fieldset ref={form} disabled={busy} key={current.id} className="focus-card">
             <div className="focus-heading">
-              <h2>{current.repeatable?`${current.rows.length} items${current.rows.some(r=>r.hidden)?` · ${current.rows.filter(r=>r.hidden).length} hidden`:''}`:'Section details'}</h2>
+              <h2>{families.find(([,items])=>items.includes(current))?.[0]} <span>/</span> {current.repeatable?'Entries':'Section details'}</h2>
               <Button variant="ghost" size="sm" aria-label={current.hidden?'Show section':'Hide section'} title={current.hidden?'Show section':'Hide section'} onClick={()=>update({...current,hidden:!current.hidden})}>
                 {current.hidden?<><EyeOff/>Hidden</>:<><Eye/>Visible</>}
               </Button>
             </div>
-            {current.repeatable&&<div className="focus-items">
-              {row?<select aria-label="Select item" value={index} onChange={e=>expand(Number(e.target.value))}>
-                {current.rows.map((item,i)=><option key={i} value={i}>{i+1}. {rowName(item)}{item.hidden?' (hidden)':''}</option>)}
-              </select>:<p>No items yet</p>}
+            {current.repeatable&&entries(current)}
+            {childSections[current.id]?.map(id=>{
+              const part=groups.find(g=>g.id===id);
+              return part&&entries(part);
+            })}
+            {current.repeatable&&row&&<div className="focus-items">
+              <h3>Editing {index+1} of {current.rows.length}</h3>
               {row&&<Button variant="ghost" size="icon-sm" aria-label={row.hidden?'Show item':'Hide item'} title={row.hidden?'Show item':'Hide item'} aria-pressed={!row.hidden} onClick={()=>change({type:'visibility',index})}>{row.hidden?<EyeOff/>:<Eye/>}</Button>}
-              <AddItem group={current} add={index=>change({type:'add',index})}/>
               {row&&<details className="focus-more" key={index} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}} onKeyDown={e=>{if(e.key==='Escape')e.currentTarget.open=false}}>
                 <summary aria-label="Item actions"><Ellipsis size={17}/></summary>
                 <div>
@@ -428,6 +485,7 @@ export function PortfolioEditor({
                           title={title}
                           disabled={
                             (type === "up" && !index) ||
+                            (type === "duplicate" && current.rows.length >= 60) ||
                             (type === "down" &&
                               index === current.rows.length - 1)
                           }
@@ -449,7 +507,6 @@ export function PortfolioEditor({
               </details>}
             </div>}
             {row&&<FieldLayout key={`${current.id}-${index}-${row.template}`} row={row} group={current.id} render={(field,i)=><FieldEditor key={i} field={field} update={value=>change({type:'field',index,field:i,value})}/>}/>}
-            {current.id==='work'&&<div className="focus-fields"><p>Choose which part of this section to edit.</p><Button variant="outline" onClick={()=>choose('cases')}>Case studies</Button><Button variant="outline" onClick={()=>choose('bento')}>More work</Button></div>}
           </fieldset>
           <SectionPreview site={draft} group={current} index={index}/>
       </div>

@@ -28,8 +28,9 @@ html,body{min-height:100%;margin:0;padding:0;scrollbar-width:thin}body{font-fami
 .floating-nav{display:flex;flex-wrap:wrap;height:auto;padding:12px;gap:6px}.floating-nav a{display:inline-flex!important}
 #themeToggle,#mobileNavBtn{display:none}.exp-layout,.highlights-grid,.highlights-subgrid,.cert-grid,.bento-grid{display:block}
 #frame[data-part=jobs] .section-bar,#frame[data-part=education] .section-bar,#frame[data-part=credentials] .section-bar,
-#frame[data-part=awards] .highlight-feature,#frame[data-part=highlights] .highlights-subgrid,
-#frame[data-part=experience] .exp-layout,#frame[data-part=certificates] .cert-grid{display:none}
+#frame[data-part=awards] .highlight-feature,#frame[data-part=highlights] .highlights-subgrid{display:none}
+#frame[data-part=experience] .exp-card,#frame[data-part=experience] .exp-col+.exp-col{margin-top:12px}
+#frame .exp-list li:empty{display:none}#frame .exp-card-head{flex-wrap:wrap;gap:8px}
 #frame[data-part=directory] .repo-grid+p{display:none}.work-stack{gap:16px}.case-card,.bento-card{min-width:0}
 #frame img{max-width:100%}.gallery{width:100%;max-height:60vh;object-fit:contain}figure{margin:0}figcaption,p{line-height:1.5}figcaption{margin-top:10px;font-size:13px}
 </style></head><body><div id="frame" inert></div></body></html>`;

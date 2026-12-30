@@ -23,7 +23,8 @@ import type {WorkspacePost} from '@/modules/content/post-queries';
 import type {Asset} from '@/modules/media/media.model';
 import {WORKSPACE_PAGE_SIZE} from '@/lib/pagination';
 import {grouped} from '@/modules/site/categories';
-import {cn} from '@/lib/utils';
+import {PortfolioNav,type SectionStatus} from './PortfolioNav';
+import {clearSession} from './portfolio-session';
 import {StudioHome} from './StudioHome';
 import {WorkspaceSearch} from './WorkspaceSearch';
 import {dateLabel} from './desk';
@@ -77,6 +78,7 @@ function ListSkeleton({label}:{label:string}){
 }
 export default function Dashboard({initialPosts,initialProjects,initialFiles,initialSite,initialSection:section='overview',initialPortfolioSection,initialEditor:editor,initialProfile,initialFilter='all',initialQuery='',initialMediaFile='',initialNotice='',initialPage=0,initialPostsTotal,initialProjectsTotal,initialMediaTotal,initialCounts,initialDraftPosts,initialDraftProjects,navigate=href=>window.location.assign(href)}:Props & {navigate?:(href:string)=>void}){
  const [portfolioDirty,setPortfolioDirty]=useState(false);
+ const [portfolioStatus,setPortfolioStatus]=useState<Record<string,SectionStatus>>({});
  const [editorEntry,setEditorEntry]=useState<Entry|undefined>(editor?.entry);
  const [site,setSite]=useState(initialSite);
  const [portfolioSection,setPortfolioSection]=useState<string|undefined>(initialPortfolioSection);
@@ -97,7 +99,27 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
  const category=section==='portfolio'?families.find(([,groups])=>groups.some(g=>g.id===activePortfolio))?.[0]:undefined;
  const [openCategories,setOpenCategories]=useState<Set<string>>(()=>new Set(category?[category]:[]));
  useEffect(()=>{
+  try{
+   const names=JSON.parse(sessionStorage.getItem('studio:portfolio:groups')??'[]');
+   if(Array.isArray(names))setOpenCategories(prev=>new Set([...names,...prev]));
+   if(section==='portfolio'&&!initialPortfolioSection){
+    const last=sessionStorage.getItem('studio:portfolio:last');
+    if(last&&initialSite?.groups.some(g=>g.id===last)){
+     setPortfolioSection(last);
+     window.history.replaceState(window.history.state,'',`/dashboard/portfolio/${encodeURIComponent(last)}`);
+    }
+   }
+  }catch{}
+ },[section,initialPortfolioSection,initialSite]);
+ function toggleGroup(name:string){
+  const next=new Set(openCategories);
+  if(next.has(name))next.delete(name);else next.add(name);
+  setOpenCategories(next);
+  try{sessionStorage.setItem('studio:portfolio:groups',JSON.stringify([...next]))}catch{}
+ }
+ useEffect(()=>{
   if(!category)return;
+  try{sessionStorage.setItem('studio:portfolio:last',activePortfolio!)}catch{}
   setPortfolioOpen(true);
   setOpenCategories(prev=>prev.has(category)?prev:new Set(prev).add(category));
  },[category,activePortfolio]);
@@ -183,7 +205,7 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
   setConfirmation({
    kind:'discard',
    title:target==='editor'?'Leave the editor?':'Leave portfolio?',
-   description:target==='editor'?'Your unsaved changes will be lost.':'Your unsaved portfolio changes will be lost.',
+   description:target==='editor'?'Your unsaved changes will be lost.':'Your changes are not published. Leave this editor?',
    confirmLabel:target==='editor'?'Leave editor':'Leave portfolio',
    action,
   });
@@ -206,6 +228,7 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
  function openPortfolio(event:React.MouseEvent,id?:string){
   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();
+  if(section==='portfolio'&&!id){setPortfolioOpen(!portfolioOpen);return;}
   jump(id);
  }
  function enterEditor(href:string){
@@ -224,6 +247,7 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
    // Update the URL without unmounting a dirty portfolio form.
    setPortfolioSection(id);
    if(window.location.pathname!==href)window.history.pushState(null,'',href);
+   window.scrollTo({top:0,behavior:'instant'});
   };
   if(editor){askLeave('editor',proceed);return;}
   proceed();
@@ -269,7 +293,7 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
   if(section==='portfolio'&&portfolioDirty){askLeave('portfolio',proceed);return;}
   proceed();
  }
- function signOutNow(){void signOut({callbackUrl:'/dashboard'})}
+ function signOutNow(){clearSession();void signOut({callbackUrl:'/dashboard'})}
  function requestSignOut(){
   if(!portfolioDirty){signOutNow();return;}
   setConfirmation({kind:'signout',title:'Sign out?',description:'You have unsaved portfolio changes. Signing out will discard them.',confirmLabel:'Sign out',action:signOutNow});
@@ -313,23 +337,19 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
  <p className="text-muted-foreground text-[11px] uppercase tracking-wider font-medium px-3 mt-10 mb-2">Workspace</p>
  <nav className="flex flex-col gap-1">{navigation.filter(([value])=>value!=='portfolio'||site).map(([value,label,Icon])=><div key={value}>
  {value==='post'&&<p className="studio-kicker mt-5">Content</p>}
- {value==='portfolio'?<Button asChild variant="ghost" aria-current={!editor&&section==='portfolio'?'page':undefined} className="h-10 w-full justify-start gap-3 text-muted-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground"><a href={dashboardPaths[value]} onClick={event=>openPortfolio(event)}><Icon/>{label}
- {portfolioDirty&&<span className="ml-auto rounded-full size-2 bg-primary" title="Unsaved changes" aria-label="Unsaved changes"/>}</a></Button>:<Button asChild variant="ghost" aria-current={value===section?'page':undefined} className="h-10 w-full justify-start gap-3 text-muted-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground"><Link href={dashboardPaths[value]} onClick={event=>navClick(event,value)}><Icon/>{label}
+ {value==='portfolio'?<PortfolioNav families={families} active={section==='portfolio'?activePortfolio:undefined}
+  status={portfolioStatus} open={portfolioOpen} toggle={()=>setPortfolioOpen(!portfolioOpen)} expanded={openCategories}
+  toggleGroup={toggleGroup} navigate={openPortfolio}/>:<Button asChild variant="ghost" aria-current={value===section?'page':undefined} className="h-10 w-full justify-start gap-3 text-muted-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground"><Link href={dashboardPaths[value]} onClick={event=>navClick(event,value)}><Icon/>{label}
  {!editor&&navCounts[value]!==undefined&&<span className="ml-auto text-xs tabular-nums">{navCounts[value]}</span>}</Link></Button>}
- {value==='portfolio'&&site&&<details className="studio-subnav" open={portfolioOpen} onToggle={event=>setPortfolioOpen(event.currentTarget.open)}><summary>Portfolio sections</summary>
-  {families.map(([name,items])=><details className="studio-subnav-group" key={name} open={openCategories.has(name)} onToggle={event=>{const isOpen=event.currentTarget.open;setOpenCategories(previous=>{const next=new Set(previous);if(isOpen)next.add(name);else next.delete(name);return next})}}><summary className="studio-subnav-category">{name}</summary>
-   {items.map(g=><a key={g.id} href={`/dashboard/portfolio/${g.id}`} onClick={event=>openPortfolio(event,g.id)} aria-current={section==='portfolio'&&activePortfolio===g.id?'page':undefined} className={cn('studio-subnav-link',section==='portfolio'&&activePortfolio===g.id&&'is-active')}><span className="truncate">{g.label}</span>{g.hidden&&<span className="ml-auto shrink-0 text-[10px] opacity-70">Hidden</span>}</a>)}
-  </details>)}
- </details>}
  </div>)}</nav>
  <Separator className="my-5"/><Button asChild variant="ghost" className="justify-start gap-3 text-muted-foreground"><a target="_blank" href="/" rel="noreferrer"><Globe2/>View portfolio<ArrowUpRight className="ml-auto"/></a></Button><Button asChild variant="ghost" className="justify-start gap-3 text-muted-foreground"><a href="/blog" target="_blank" rel="noreferrer"><FileText/>View blog<ArrowUpRight className="ml-auto"/></a></Button>
  <div className="mt-auto pt-8"><Separator/><div className="pt-5 flex items-center gap-2"><img alt="" className="rounded-full size-9 bg-slate-100 object-cover" src="/assets/avatar-hero.png"/><div className="flex-1"><p className="font-medium">Md Zihad</p><p className="text-xs text-muted-foreground">Owner</p></div><Button aria-label="Sign out" title="Sign out" variant="ghost" size="icon" onClick={requestSignOut}><LogOut/></Button></div></div></div>;
- return <div className="lg:grid lg:grid-cols-[235px_minmax(0,1fr)] min-h-dvh"><aside className="hidden lg:block border-r bg-card h-dvh sticky top-0 overflow-auto">{side}</aside>
- <div className="min-w-0"><header className="flex items-center gap-3 bg-card border-b px-4 sm:px-8 h-16 text-sm"><Sheet open={menu} onOpenChange={setMenu}><SheetTrigger asChild><Button className="lg:hidden" size="icon" variant="ghost" aria-label="Open navigation"><Menu/></Button></SheetTrigger><SheetContent side="left" aria-describedby={undefined} className="max-w-72"><SheetTitle className="sr-only">Navigation</SheetTitle>{side}</SheetContent></Sheet><span className="hidden sm:inline text-muted-foreground">Dashboard</span><ChevronRight className="hidden sm:block size-3 text-muted-foreground"/>{editor?`${editorEntry?'Edit':'New'} ${editor.kind}`:section==='portfolio'&&site?.groups.find(g=>g.id===activePortfolio)?.label||title}
+ return <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] min-h-dvh"><aside className="studio-sidebar hidden lg:block border-r bg-card h-dvh sticky top-0 overflow-auto">{side}</aside>
+ <div className="min-w-0"><header className="flex items-center gap-3 bg-card border-b px-4 sm:px-8 h-16 text-sm"><Sheet open={menu} onOpenChange={setMenu}><SheetTrigger asChild><Button className="lg:hidden" size="icon" variant="ghost" aria-label="Open navigation"><Menu/></Button></SheetTrigger><SheetContent side="left" aria-describedby={undefined} className="studio-sidebar max-w-72"><SheetTitle className="sr-only">Navigation</SheetTitle>{side}</SheetContent></Sheet><span className="hidden sm:inline text-muted-foreground">Dashboard</span><ChevronRight className="hidden sm:block size-3 text-muted-foreground"/>{editor?`${editorEntry?'Edit':'New'} ${editor.kind}`:section==='portfolio'&&site?.groups.find(g=>g.id===activePortfolio)?.label||title}
  <WorkspaceSearch {...studio}/></header>
  <main className="mx-auto max-w-6xl px-4 sm:px-8 py-7 sm:py-10 space-y-6">
  {section==='portfolio'?initialSite&&'version' in initialSite&&<Suspense fallback={<PanelSkeleton panel="portfolio"/>}>
-  <PortfolioEditor initialSite={initialSite} section={portfolioSection} onSectionChange={jump} onSaved={setSite} onDirty={setPortfolioDirty}/>
+  <PortfolioEditor initialSite={initialSite} section={portfolioSection} onSectionChange={jump} onSaved={setSite} onDirty={setPortfolioDirty} onStatus={setPortfolioStatus}/>
  </Suspense>:editor?<Suspense fallback={<PanelSkeleton panel="editor"/>}>
   <EntryEditor key={editor.entry?._id??editor.kind} {...editor} profile={initialProfile} onSaved={saved} onClose={()=>navigate(returnUrl(editor.kind))}/>
  </Suspense>:overview?<StudioHome {...studio}/>:<>

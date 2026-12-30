@@ -56,7 +56,9 @@ for(const size of [849,850,851]){
 test('portfolio deep links reveal the current sidebar group without opening unrelated groups',()=>{
  const html=render(createElement(Dashboard,{initialPosts:[],initialProjects:[],initialFiles:[],initialSite:defaults(),initialSection:'portfolio',initialPortfolioSection:'cases'}));
  assert.equal(html.match(/<details class="studio-subnav-group" open/g)?.length,1);
- assert.match(html,/<details class="studio-subnav-group" open=""><summary[^>]*>Showcase</);
+ assert.equal(html.split('<details class="studio-subnav-group" open="">')[1]?.split('</summary>')[0].includes('>Showcase<'),true);
+ assert.ok(html.includes('aria-label="Toggle portfolio sections" aria-expanded="true"'));
+ assert.ok(html.includes('class="studio-subnav-branch"'));
  assert.match(html,/href="\/dashboard\/portfolio\/cases" aria-current="page"/);
 });
 
