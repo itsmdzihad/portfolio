@@ -19,17 +19,19 @@ export function Contact(){return <>
 
           <h2 className="contact-heading">Want to get in touch? Drop me a line</h2>
 
-          <form className="contact-form" id="contactForm">
+          <form className="contact-form" id="contactForm" method="post" action="/api/contact">
+            <input className="contact-trap" name="website" autoComplete="off" tabIndex={-1} aria-hidden="true" />
             <div className="form-row">
-              <input className="form-input" type="text" id="contactName" name="name" placeholder="Name" required />
-              <input className="form-input" type="email" id="contactEmail" name="email" placeholder="Email Address" required />
+              <input className="form-input" type="text" id="contactName" name="name" autoComplete="name" maxLength={100} placeholder="Name" required />
+              <input className="form-input" type="email" id="contactEmail" name="email" autoComplete="email" maxLength={254} placeholder="Email Address" required />
             </div>
-            <textarea className="form-textarea" id="contactMsg" name="message" placeholder="Message" required></textarea>
+            <textarea className="form-textarea" id="contactMsg" name="message" maxLength={5000} placeholder="Message" required></textarea>
             <div className="form-actions">
               <button className="pill-btn pill-btn--black" type="submit">Submit</button>
               <button className="pill-btn pill-btn--ghost copy-btn" type="button" data-copy="mdzihad2244@gmail.com">Copy Email</button>
               <button className="pill-btn pill-btn--ghost copy-btn" type="button" data-copy="+880****8213">Copy +880****8213</button>
             </div>
+            <p className="contact-status" role="status" aria-live="polite"/>
           </form>
         </div>
       </div>

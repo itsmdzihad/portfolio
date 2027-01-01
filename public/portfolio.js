@@ -89,18 +89,50 @@
     });
   });
 
-  // Contact form -> opens prefilled email client + shows feedback
+  // Keep the same ID on retry if a saved submission loses its response.
   const contactForm = document.getElementById("contactForm");
   const contactEmailAddress = () => document.querySelector('.social-circle[href^="mailto:"]')?.getAttribute('href')?.slice(7) || '';
-  contactForm?.addEventListener("submit", (e) => {
+  let submissionId;
+  contactForm?.addEventListener('input', () => {
+    submissionId = undefined;
+    contactForm.querySelector('.contact-status').textContent = '';
+  });
+  contactForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const name = document.getElementById("contactName")?.value.trim() || "";
-    const email = document.getElementById("contactEmail")?.value.trim() || "";
-    const message = document.getElementById("contactMsg")?.value.trim() || "";
-    const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
-    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
-    showToast("Opening email client...");
-    window.location.href = `mailto:${contactEmailAddress()}?subject=${subject}&body=${body}`;
+    const button = contactForm.querySelector('button[type=submit]');
+    if (button.disabled) return;
+    const label = button.textContent;
+    const status = contactForm.querySelector('.contact-status');
+    const fields = contactForm.querySelectorAll('input,textarea');
+    const data = Object.fromEntries(new FormData(contactForm));
+    status.textContent = '';
+    status.dataset.error = 'false';
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    fields.forEach(field => field.readOnly = true);
+    try {
+      submissionId ??= crypto.randomUUID();
+      const res = await fetch(contactForm.action, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({...data, requestId: submissionId}), signal: AbortSignal.timeout(30000),
+      });
+      const result = await res.json();
+      if (!res.ok || !result.success) {
+        status.dataset.error = 'true';
+        status.textContent = result.message || 'Could not send. Please try again.';
+        return;
+      }
+      contactForm.reset();
+      submissionId = undefined;
+      status.textContent = 'Thanks! Your message is in my inbox.';
+    } catch {
+      status.dataset.error = 'true';
+      status.textContent = 'Could not confirm delivery. Check your connection and try again.';
+    } finally {
+      fields.forEach(field => field.readOnly = false);
+      button.textContent = label;
+      button.disabled = false;
+    }
   });
 
   // Repository Filtering

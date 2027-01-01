@@ -1482,6 +1482,12 @@ html[data-theme="dark"] { color-scheme: dark; }
   text-align: left;
 }
 
+.contact-trap {position:absolute;left:-10000px;width:1px;height:1px;opacity:0;pointer-events:none}
+.contact-status:not(:empty) {margin:16px 0 0;text-align:center;font-size:.9rem;color:var(--ink)}
+.contact-status[data-error=true] {color:#b42335}
+[data-theme=dark] .contact-status[data-error=true] {color:#ffa5ae}
+.contact-form button:disabled {cursor:wait;opacity:.7}
+
 .form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

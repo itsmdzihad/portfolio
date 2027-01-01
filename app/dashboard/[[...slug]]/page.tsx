@@ -10,6 +10,7 @@ import type {Entry,Kind,Project} from '@/modules/content/content.validation';
 import type {WorkspacePost} from '@/modules/content/post-queries';
 import type {Asset} from '@/modules/media/media.model';
 import {mediaService} from '@/modules/media/media.service';
+import {inbox} from '@/modules/inbox/inbox.service';
 import {normalizePageNumber,normalizeQuery,normalizeStatus} from '@/lib/pagination';
 export const dynamic='force-dynamic';
 type Query={error?:string,status?:string,file?:string,q?:string,saved?:string,page?:string,mode?:string};
@@ -35,6 +36,8 @@ export default async function DashboardPage({params,searchParams}:{params:Promis
   if(third||rest.length)notFound();
   if(child==='new')editor={kind};
   else if(child)editor={kind,entryId:child};
+ }else if(root==='inbox'){
+  section='inbox';if(child||third||rest.length)notFound();
  }else if(root==='media'){
   section='media';if(child||third||rest.length)notFound();
  }else if(root){
@@ -78,8 +81,8 @@ export default async function DashboardPage({params,searchParams}:{params:Promis
   }
   return base;
  };
- const [[postCounts,projectCounts,mediaCount,site],content]=await Promise.all([
-  Promise.all([postService.counts(),projectService.counts(),mediaService.count(),siteService.read()]),
+ const [[postCounts,projectCounts,mediaCount,site,unread],content]=await Promise.all([
+  Promise.all([postService.counts(),projectService.counts(),mediaService.count(),siteService.read(),inbox.unread()]),
   loadContent(),
  ]);
  if(portfolioSection&&!site.groups.some(group=>group.id===portfolioSection))notFound();
@@ -95,5 +98,5 @@ export default async function DashboardPage({params,searchParams}:{params:Promis
   initialSection={section} initialPortfolioSection={portfolioSection} initialEditor={editor&&{kind:editor.kind,entry:content.entry,initialMode}}
   initialFilter={content.initialFilter} initialQuery={content.initialQuery} initialMediaFile={content.initialMediaFile} initialNotice={initialNotice}
   initialPage={content.initialPage} initialPostsTotal={content.initialPostsTotal} initialProjectsTotal={content.initialProjectsTotal} initialMediaTotal={content.initialMediaTotal}
-  initialCounts={counts} initialDraftPosts={content.initialDraftPosts} initialDraftProjects={content.initialDraftProjects}/>;
+  initialUnread={unread} initialCounts={counts} initialDraftPosts={content.initialDraftPosts} initialDraftProjects={content.initialDraftProjects}/>;
 }

@@ -11,6 +11,7 @@
     "test": "node --import tsx --test tests/*.test.ts *.test.mjs",
     "test:writer": "node tests/post-writer.browser.cjs",
     "test:confirmations": "node tests/confirmations.browser.cjs",
+    "test:inbox": "node --experimental-test-module-mocks --import tsx --test tests/inbox.browser.cjs",
     "typecheck": "tsc --noEmit",
     "import:legacy": "node --env-file=.env --import tsx scripts/import-legacy.ts",
     "import:linkedin": "node --env-file=.env --import tsx scripts/import-linkedin.ts",

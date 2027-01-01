@@ -5,7 +5,7 @@ import {useRouter} from 'next/navigation';
 import {PanelSkeleton} from '@/components/Loading';
 import Link from 'next/link';
 import {signOut} from 'next-auth/react';
-import {ArrowUpRight,ChevronRight,FileText,FolderGit2,Globe2,Images,LayoutDashboard,LogOut,Menu,Pencil,Plus,Search,Trash2,Video,ChevronLeft,PenLine} from 'lucide-react';
+import {ArrowUpRight,ChevronRight,FileText,FolderGit2,Globe2,Images,Inbox,LayoutDashboard,LogOut,Menu,Pencil,Plus,Search,Trash2,Video,ChevronLeft,PenLine} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {Badge} from '@/components/ui/badge';
@@ -33,10 +33,12 @@ import type {AuthorProfile} from '@/components/blog/PostArticle';
 const PortfolioEditor=lazy(()=>import('./PortfolioEditor').then(m=>({default:m.PortfolioEditor})));
 const EntryEditor=lazy(()=>import('./EntryEditor').then(m=>({default:m.EntryEditor})));
 const MediaLibrary=lazy(()=>import('./MediaLibrary').then(m=>({default:m.MediaLibrary})));
-export type DashboardSection='overview'|'portfolio'|'post'|'project'|'media';
+const ContactInbox=lazy(()=>import('./ContactInbox'));
+export type DashboardSection='overview'|'portfolio'|'post'|'project'|'media'|'inbox';
 export const dashboardPaths:Record<DashboardSection,string>={
  overview:'/dashboard',
  portfolio:'/dashboard/portfolio',
+ inbox:'/dashboard/inbox',
  post:'/dashboard/posts',
  project:'/dashboard/projects',
  media:'/dashboard/media',
@@ -44,7 +46,7 @@ export const dashboardPaths:Record<DashboardSection,string>={
 type WorkspaceCounts={posts:number;projects:number;media:number;drafts:number};
 type ListItem=WorkspacePost|Project;
 const editorPath=(kind:Kind,entry?:ListItem,mode?:'live'|'preview')=>`${dashboardPaths[kind]}/${entry?encodeURIComponent(entry._id):'new'}${kind==='post'&&mode==='preview'?'?mode=preview':''}`;
-const navigation=[['overview','Overview',LayoutDashboard],['portfolio','Portfolio',Globe2],['post','Posts',FileText],['project','Projects',FolderGit2],['media','Media library',Images]] as const;
+const navigation=[['overview','Overview',LayoutDashboard],['inbox','Inbox',Inbox],['portfolio','Portfolio',Globe2],['post','Posts',FileText],['project','Projects',FolderGit2],['media','Media library',Images]] as const;
 type Section=DashboardSection;
 type Props={
  initialPosts:WorkspacePost[];
@@ -64,6 +66,7 @@ type Props={
  initialProjectsTotal?:number;
  initialMediaTotal?:number;
  initialCounts?:WorkspaceCounts;
+ initialUnread?:number;
  initialDraftPosts?:WorkspacePost[];
  initialDraftProjects?:Project[];
 };
@@ -76,7 +79,8 @@ function ListSkeleton({label}:{label:string}){
   {Array.from({length:5},(_,i)=><div key={i} className="studio-list-loading-row studio-skeleton" aria-hidden="true"><span/><span/><span/><span/><span/></div>)}
  </div>;
 }
-export default function Dashboard({initialPosts,initialProjects,initialFiles,initialSite,initialSection:section='overview',initialPortfolioSection,initialEditor:editor,initialProfile,initialFilter='all',initialQuery='',initialMediaFile='',initialNotice='',initialPage=0,initialPostsTotal,initialProjectsTotal,initialMediaTotal,initialCounts,initialDraftPosts,initialDraftProjects,navigate=href=>window.location.assign(href)}:Props & {navigate?:(href:string)=>void}){
+export default function Dashboard({initialPosts,initialProjects,initialFiles,initialSite,initialSection:section='overview',initialPortfolioSection,initialEditor:editor,initialProfile,initialFilter='all',initialQuery='',initialMediaFile='',initialNotice='',initialPage=0,initialPostsTotal,initialProjectsTotal,initialMediaTotal,initialCounts,initialUnread=0,initialDraftPosts,initialDraftProjects,navigate=href=>window.location.assign(href)}:Props & {navigate?:(href:string)=>void}){
+ const [unread,setUnread]=useState(initialUnread);
  const [portfolioDirty,setPortfolioDirty]=useState(false);
  const [portfolioStatus,setPortfolioStatus]=useState<Record<string,SectionStatus>>({});
  const [editorEntry,setEditorEntry]=useState<Entry|undefined>(editor?.entry);
@@ -200,7 +204,7 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
  const data=items;
  const pendingSearch=listKind?query!==debouncedQuery:false;
  const title=navigation.find(([value])=>section===value)![1];
- const navCounts:Record<DashboardSection,number|undefined>={overview:undefined,portfolio:undefined,post:counts.posts,project:counts.projects,media:counts.media};
+ const navCounts:Record<DashboardSection,number|undefined>={overview:undefined,inbox:unread||undefined,portfolio:undefined,post:counts.posts,project:counts.projects,media:counts.media};
  function askLeave(target:'editor'|'portfolio',action:()=>void){
   setConfirmation({
    kind:'discard',
@@ -348,7 +352,7 @@ export default function Dashboard({initialPosts,initialProjects,initialFiles,ini
  <div className="min-w-0"><header className="flex items-center gap-3 bg-card border-b px-4 sm:px-8 h-16 text-sm"><Sheet open={menu} onOpenChange={setMenu}><SheetTrigger asChild><Button className="lg:hidden" size="icon" variant="ghost" aria-label="Open navigation"><Menu/></Button></SheetTrigger><SheetContent side="left" aria-describedby={undefined} className="studio-sidebar max-w-72"><SheetTitle className="sr-only">Navigation</SheetTitle>{side}</SheetContent></Sheet><span className="hidden sm:inline text-muted-foreground">Dashboard</span><ChevronRight className="hidden sm:block size-3 text-muted-foreground"/>{editor?`${editorEntry?'Edit':'New'} ${editor.kind}`:section==='portfolio'&&site?.groups.find(g=>g.id===activePortfolio)?.label||title}
  <WorkspaceSearch {...studio}/></header>
  <main className="mx-auto max-w-6xl px-4 sm:px-8 py-7 sm:py-10 space-y-6">
- {section==='portfolio'?initialSite&&'version' in initialSite&&<Suspense fallback={<PanelSkeleton panel="portfolio"/>}>
+ {section==='inbox'?<Suspense fallback={<PanelSkeleton panel="workspace"/>}><ContactInbox onUnread={setUnread}/></Suspense>:section==='portfolio'?initialSite&&'version' in initialSite&&<Suspense fallback={<PanelSkeleton panel="portfolio"/>}>
   <PortfolioEditor initialSite={initialSite} section={portfolioSection} onSectionChange={jump} onSaved={setSite} onDirty={setPortfolioDirty} onStatus={setPortfolioStatus}/>
  </Suspense>:editor?<Suspense fallback={<PanelSkeleton panel="editor"/>}>
   <EntryEditor key={editor.entry?._id??editor.kind} {...editor} profile={initialProfile} onSaved={saved} onClose={()=>navigate(returnUrl(editor.kind))}/>

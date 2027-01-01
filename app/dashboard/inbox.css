@@ -1,0 +1,77 @@
+.studio-inbox{--mail-tint:color-mix(in srgb,var(--color-primary) 9%,var(--color-card));display:grid;grid-template-columns:minmax(0,1fr);gap:16px;overflow-wrap:anywhere}
+.mail-heading,.mail-account,.mail-person,.mail-pages,.mail-meta,.mail-compose>div,.mail-compose label,.mail-filters{display:flex;align-items:center;gap:10px}
+.mail-heading>span{font-size:12px;font-weight:550;background:var(--mail-tint);color:var(--color-primary);border-radius:20px;padding:4px 10px}
+.mail-heading>button,.mail-account>button,.mail-person>button:last-child,.mail-pages>button:first-of-type{margin-left:auto}
+.mail-account,.mail-split{border:1px solid var(--color-border);background:var(--color-card);border-radius:15px}
+.mail-account{padding:16px 18px;gap:14px;font-size:13px}
+.mail-account svg,.mail-meta button,.mail-account a{color:var(--color-primary);flex-shrink:0}
+.mail-account a,.mail-meta button:hover{text-decoration:underline;text-underline-offset:3px}
+.mail-account p,.mail-account span,.mail-snippet time,.mail-snippet>span+span,.mail-person p,.mail-meta,.mail-pages,.mail-compose>div>span,.mail-empty{color:var(--color-muted-foreground)}
+.mail-account[data-linked=true]{padding-block:9px}
+.mail-account[data-linked=true] svg{color:var(--color-emerald-800)}
+.mail-account span{display:inline-block;margin-left:10px}
+.mail-account strong,.mail-empty strong,.mail-snippet strong{font-weight:600}
+.mail-split{display:grid;grid-template-columns:clamp(268px,33%,360px) minmax(0,1fr);height:clamp(540px,calc(100dvh - 296px),860px);overflow:hidden}
+.mail-list,.mail-detail{display:flex;flex-direction:column;min-height:0;min-width:0}
+.mail-list{border-right:1px solid var(--color-border)}
+.mail-tools{padding:16px;border-bottom:1px solid var(--color-border)}
+.mail-search{position:relative}
+.mail-search input{padding-left:35px;background:var(--color-background);font-size:13px}
+.mail-search svg{position:absolute;top:50%;transform:translateY(-50%);left:12px;color:var(--color-muted-foreground)}
+.mail-filters{margin-top:12px;padding:3px;gap:3px;background:var(--color-muted);border-radius:9px}
+.mail-filters button{flex:1;font-size:13px;font-weight:500;padding:6px 3px;color:var(--color-muted-foreground);border-radius:7px}
+.mail-filters button[aria-pressed=true]{background:var(--color-card);color:var(--color-foreground);box-shadow:0 1px 4px #0001}
+.mail-filters button:hover{color:var(--color-primary)}
+.mail-rows,.mail-history{flex:1;overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--color-border) transparent}
+.mail-row{width:100%;display:flex;text-align:left;align-items:center;gap:11px;border-bottom:1px solid var(--color-border);padding:18px 15px}
+.mail-row:hover{background:var(--color-muted)}
+.mail-row:focus-visible{outline:2px solid var(--color-ring);outline-offset:-3px}
+.mail-row[aria-current=true]{background:var(--mail-tint);box-shadow:inset 3px 0 var(--color-primary)}
+.mail-avatar{display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--color-muted);color:var(--color-primary);font-weight:600;font-size:13px}
+.mail-snippet{display:grid;min-width:0;gap:5px;flex:1;font-size:13px}
+.mail-snippet>span:first-child{display:flex;align-items:center;gap:6px}
+.mail-snippet strong,.mail-snippet>span+span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mail-snippet time{font-size:11px;margin-left:auto;white-space:nowrap}
+.mail-snippet svg{display:inline-block;vertical-align:-2px;margin-right:5px}
+.mail-dot{width:7px;height:7px;flex-shrink:0;background:var(--color-primary);border-radius:50%}
+.mail-pages{padding:8px 14px;font-size:12px;border-top:1px solid var(--color-border);gap:4px}
+.mail-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:100%;padding:20px;text-align:center;font-size:13px}
+.mail-empty svg{box-sizing:content-box;background:var(--mail-tint);color:var(--color-primary);padding:16px;border-radius:18px;margin-bottom:10px;stroke-width:1.6}
+.mail-empty strong{font-size:16px;letter-spacing:-.02em;color:var(--color-foreground)}
+.mail-empty p{max-width:265px}
+.mail-person{gap:12px;padding:20px 24px;border-bottom:1px solid var(--color-border)}
+.mail-person h2{font-size:17px;letter-spacing:-.02em;font-weight:600}
+.mail-person p{font-size:13px}
+.mail-person .mail-avatar{height:42px;width:42px;background:var(--mail-tint)}
+.mail-person .mail-back{display:none}
+.mail-history{padding:22px 24px}
+.mail-meta{font-size:12px;gap:5px 14px;flex-wrap:wrap}
+.mail-meta strong{color:var(--color-foreground)}
+.mail-meta button{font-weight:550}
+.mail-text{white-space:pre-wrap;line-height:1.7;margin:12px 0 16px;font-size:15px}
+.mail-response{margin-top:22px;padding:15px 18px;background:var(--color-muted);border-radius:12px}
+.mail-compose{padding:16px 24px 20px;border-top:1px solid var(--color-border)}
+.mail-compose label{font-weight:550;font-size:13px;gap:6px}
+.mail-compose label svg{flex-shrink:0}
+.mail-compose textarea{margin:9px 0 12px;min-height:92px;max-height:155px;resize:vertical;font-size:14px}
+.mail-compose>div{justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}
+@media(max-width:760px){
+ .studio-inbox{gap:12px}
+ .mail-split{grid-template-columns:minmax(0,1fr);height:auto;min-height:390px}
+ .mail-list{border-right:none;max-height:max(440px,calc(100dvh - 260px))}
+ .mail-split[data-open=true] .mail-list,.mail-split[data-open=false] .mail-detail,.mail-person .mail-avatar{display:none}
+ .mail-person .mail-back{display:inline-flex}
+ .mail-person{gap:6px;padding:12px 8px}
+ .mail-person h2{font-size:15px}
+ .mail-person p{font-size:12px}
+ .mail-account{flex-wrap:wrap;gap:10px;padding:14px}
+ .mail-account>div{flex:1;min-width:min(170px,100%)}
+ .mail-account>button{flex-grow:1}
+ .mail-account span{display:block;margin-left:0;font-size:12px}
+ .mail-history{padding:16px;overflow:visible}
+ .mail-compose{padding:14px}
+ .mail-compose>div>button{margin-left:auto}
+ .mail-filters button{min-height:36px}
+ .mail-compose textarea,.mail-search input{font-size:16px}
+}
+@media(max-width:420px){.mail-account[data-linked=true]>svg{display:none}.mail-account[data-linked=true]>button{padding-inline:4px;font-size:12px}.mail-compose>div>button{width:100%}}

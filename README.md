@@ -14,6 +14,16 @@ Google OAuth requires the callback `http://localhost:3017/api/auth/callback/goog
 
 The dashboard manages posts, projects and media. Save a draft to hide a post or project. Markdown, inline images, cover images, video links and video uploads are supported. Posts can keep an original publish date and time; when set, it is shown on the blog and used for ordering. Images: JPEG, PNG or WebP up to 8 MB. Video: MP4 or WebM up to 25 MB. Hosting request limits may be lower. Cloudinary stores authenticated assets. MongoDB stores metadata and references. A file used by a draft or published item must be detached first. Deleting content leaves its media in the library.
 
+## Contact inbox and Gmail
+
+The contact form writes to MongoDB before attempting email. Open `/dashboard/inbox` as the verified owner to search, read and reply. The public endpoint cannot choose notification recipients. An email reply goes only to the address saved on that message; incoming replies to your emails arrive in Gmail, not in the studio.
+
+Owner notifications include a responsive HTML email and a plain-text alternative. **Open in Inbox** links to the saved message on the `NEXTAUTH_URL` origin. Set this to the deployed site in production; a local preview links to localhost. Gmail’s Reply targets the visitor via `Reply-To`. Replies sent from the studio are plain text and never include the private dashboard link.
+
+Enable the **Gmail API** in the Google Cloud project for the existing sign-in client. If its OAuth app is in Testing, add the owner as a test user. In **Dashboard → Inbox**, choose **Connect Gmail** and grant permission to send mail. Ordinary Google sign-in does not request mailbox access. The app requests `gmail.send`, not Gmail read access. No SMTP password is needed. The server encrypts the offline grant using `NEXTAUTH_SECRET`; keep that secret stable and use the correct `NEXTAUTH_URL` for links. Connect separately for each database and OAuth client. Google can expire testing grants after seven days; reconnect on expiry or secret rotation.
+
+Failed notifications do not discard messages. Open a message to retry a known failure. If delivery is uncertain, check Gmail Sent before sending again. Run `npm run test:inbox` with local MongoDB, Chrome and a freshly built `npm run start:local` instance. It uses an isolated database and intercepts Gmail; it sends no real mail.
+
 ## Switch this machine to Atlas
 
 1. Use a dedicated Atlas user with read/write access to `zihad_portfolio` and allow only the required client IP. Save the complete Atlas URI as `DB_URL` in the project-root `.env`. Use the Atlas driver URI verbatim with the password properly URL-encoded. Rotate any credential exposed in chat or logs.
